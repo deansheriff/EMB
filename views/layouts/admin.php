@@ -5,6 +5,7 @@ $nav = [
     '/admin' => ['Dashboard', 'grid', 'dashboard.view'],
     '/admin/events' => ['Events', 'calendar', 'events.manage'],
     '/admin/services' => ['Services', 'heart', 'services.manage'],
+    '/admin/clinics' => ['Clinics & hospitals', 'grant', 'content.manage'],
     '/admin/hero-slides' => ['Hero slides', 'image', 'heroes.manage'],
     '/admin/testimonials' => ['Testimonials', 'quote', 'testimonials.manage'],
     '/admin/blog' => ['Blog', 'file', 'blog.manage'],

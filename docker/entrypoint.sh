@@ -129,6 +129,11 @@ if [ "${DB_BOOTSTRAP:-true}" = "true" ]; then
     run_sql_file /var/www/html/database/migrations/20261121_security_hardening.sql
   fi
 
+  if ! table_exists "clinics"; then
+    echo "Adding the clinic and hospital directory."
+    run_sql_file /var/www/html/database/migrations/20261223_clinics.sql
+  fi
+
 fi
 
 if [ -n "${DB_HOST:-}" ]; then

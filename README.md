@@ -26,6 +26,7 @@ Approved design source: [EMB Chronicles on Google Stitch](https://stitch.withgoo
    C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root emb_chronicles -e "source database/migrations/20260803_appointment_types.sql"
    C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root emb_chronicles -e "source database/migrations/20261019_content_features.sql"
    C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root emb_chronicles -e "source database/migrations/20261121_security_hardening.sql"
+   C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root emb_chronicles -e "source database/migrations/20261223_clinics.sql"
    ```
 
 3. Install PHP and frontend dependencies, then build the stylesheet:
@@ -190,6 +191,13 @@ Visitors can read and submit testimonials at `/testimonials`. Open **Admin → T
 ## Maintenance and deployment messaging
 
 Open **Admin → Site settings → Maintenance and deployment status** to configure the public status message or enable maintenance mode with an optional expected return time and external status-page link. Maintenance mode returns HTTP 503 while keeping administrator access, `/health`, and Paystack callbacks available. The custom 404 page provides navigation and displays the configured website status.
+
+## Public website and monthly promotions
+
+- **Admin → Branding** accepts the approved logo and colour overrides. To adopt the white, orange and brown defaults on a site with saved colours, tick **Reset all colours** and save. Without an uploaded logo, the header displays a heart symbol and the site name.
+- **Admin → Clinics & hospitals** requires `content.manage`. Save a draft with a name, then complete the starred fields and publish. The campaign link is `/clinics/{slug}` and stays the same even after a rename. A published profile always appears in the searchable directory. The optional feature month also places it on the homepage for that calendar month in the application time zone. Returning it to draft or deleting it will disable the public link.
+- **Admin → Site settings → Selar store or product link** accepts an HTTPS URL on selar.com or selar.co. Leave it blank to hide the shop links. Selar handles store purchases off-site. Appointment checkout continues to use Paystack.
+- Coolify runs the clinic migration during startup with `DB_BOOTSTRAP=true` (default). With bootstrapping disabled, apply `database/migrations/20261223_clinics.sql` to the application database before switching to the new version. No example clinics are published.
 
 ## Coolify deployment
 

@@ -35,7 +35,10 @@ try {
 
 $passed = $form !== null
     && $form['status'] === 'published'
-    && grant_form_availability($form)['accepting'] === true
+    // The seeded grant has a real deadline. Exercise each period independently of today's date.
+    && grant_form_availability(['opens_at' => 'yesterday', 'closes_at' => 'tomorrow'] + $form)['accepting'] === true
+    && grant_form_availability(['opens_at' => null, 'closes_at' => 'yesterday'] + $form)['accepting'] === false
+    && grant_form_availability(['opens_at' => 'tomorrow', 'closes_at' => null] + $form)['accepting'] === false
     && $fieldCount === 29
     && $requiredEmail === 1
     && $fileFields === 3

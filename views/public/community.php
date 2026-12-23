@@ -1,22 +1,23 @@
+<?php $vision = page_section('community', 'vision'); ?>
 <section class="page-hero">
     <div class="mx-auto max-w-content px-5 py-20 lg:px-6 lg:py-28">
-        <p class="eyebrow">For people and possibilities</p>
-        <h1 class="page-title mt-5 max-w-5xl">Find clarity. Build confidence. Move forward together.</h1>
-        <p class="mt-6 max-w-2xl text-lg leading-8 text-muted">Two connected communities: one for people navigating fertility, and one for science graduates building meaningful careers in reproductive medicine.</p>
+        <p class="eyebrow">Our communities</p>
+        <h1 class="page-title mt-5 max-w-5xl">Find your community</h1>
+        <p class="mt-6 max-w-2xl text-lg leading-8 text-muted">Meet others who are trying to conceive, or connect with science graduates starting careers in reproductive medicine.</p>
     </div>
 </section>
 
 <section class="section pt-10">
     <div class="mx-auto grid max-w-content gap-6 px-5 lg:grid-cols-2 lg:px-6">
         <article class="rounded-[28px] border border-line bg-white p-8 shadow-soft lg:p-10">
-            <span class="pillar-icon">♡</span>
+            <span class="pillar-icon"><?= site_icon('heart') ?></span>
             <p class="mt-8 eyebrow">For the TTC community</p>
-            <h2 class="mt-4 font-display text-4xl text-wine">The safe space for the questions between appointments</h2>
+            <h2 class="mt-4 font-display text-4xl text-wine">Support between appointments</h2>
             <p class="mt-5 leading-8 text-muted">Guided discussions, shared experiences, and plain-language fertility education where science and empathy meet.</p>
             <a class="button button-primary mt-7" href="<?= e(setting('whatsapp')) ?>" target="_blank" rel="noopener">Join the TTC community</a>
         </article>
         <article class="rounded-[28px] bg-sage p-8 text-white shadow-soft lg:p-10">
-            <span class="pillar-icon bg-white text-sage">⌁</span>
+            <span class="pillar-icon bg-white text-sage"><?= site_icon('people') ?></span>
             <p class="mt-8 text-xs font-bold uppercase tracking-[.16em] text-white/65">For STEM graduates</p>
             <h2 class="mt-4 font-display text-4xl">From graduates to specialists</h2>
             <p class="mt-5 leading-8 text-white/75">Career roadmaps, mentorship, and insider guidance into Assisted Reproductive Technology.</p>
@@ -25,20 +26,13 @@
     </div>
 </section>
 
-<section class="bg-wine py-12 text-white">
-    <div class="mx-auto grid max-w-content gap-8 px-5 sm:grid-cols-3 lg:px-6">
-        <div><p class="font-display text-5xl">4,000+</p><p class="mt-2 text-sm text-white/70">Community members</p></div>
-        <div><p class="font-display text-5xl">Dozens</p><p class="mt-2 text-sm text-white/70">Graduates mentored into ART</p></div>
-        <div><p class="font-display text-5xl">4 years</p><p class="mt-2 text-sm text-white/70">Clinical expertise</p></div>
-    </div>
-</section>
-
+<?php if ($vision): ?>
 <section class="section bg-white">
     <div class="mx-auto grid max-w-content gap-12 px-5 lg:grid-cols-[1.1fr_.9fr] lg:px-6">
         <div>
-            <p class="eyebrow">The vision</p>
-            <h2 class="section-heading mt-4">Your degree is not a dead end</h2>
-            <div class="prose-warm mt-6 text-lg"><?= safe_html(page_content('community', 'vision')) ?></div>
+            <p class="eyebrow"><?= e($vision['eyebrow'] ?: 'The vision') ?></p>
+            <h2 class="section-heading mt-4"><?= e($vision['heading'] ?: 'Careers in reproductive medicine') ?></h2>
+            <div class="prose-warm mt-6 text-lg"><?= safe_html($vision['content']) ?></div>
             <a class="button button-primary mt-8" href="<?= e(setting('whatsapp')) ?>" target="_blank" rel="noopener">Join our WhatsApp community</a>
         </div>
         <div class="rounded-[28px] bg-blush p-8">
@@ -55,6 +49,7 @@
     </div>
 </section>
 
+<?php endif; ?>
 <section id="stem-path" class="section">
     <div class="mx-auto max-w-content px-5 lg:px-6">
         <p class="eyebrow">Our mentorship paths</p>

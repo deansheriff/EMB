@@ -64,7 +64,8 @@ function public_dispatch(string $path): void
             $events = query_all("SELECT * FROM events WHERE status = 'published' AND is_featured = 1 ORDER BY event_date ASC LIMIT 3");
             $services = query_all("SELECT * FROM services WHERE status = 'published' ORDER BY is_pinned DESC, sort_order, created_at DESC LIMIT 3");
             $testimonials = query_all("SELECT * FROM testimonials WHERE approval_status = 'approved' AND is_visible = 1 ORDER BY sort_order, id");
-            render('public/home', compact('heroes', 'events', 'services', 'testimonials') + [
+            $featuredClinics = published_clinics('', true);
+            render('public/home', compact('heroes', 'events', 'services', 'testimonials', 'featuredClinics') + [
                 'title' => (string) setting('default_meta_title', 'Emb Chronicles — Fertility Education'),
                 'description' => (string) setting('default_meta_description'),
                 'bodyClass' => 'home-page',
@@ -84,6 +85,16 @@ function public_dispatch(string $path): void
                 'services' => $services,
                 'title' => 'Fertility consultation and education services',
                 'description' => 'Explore personal fertility consultations, IVF clarity, clinic guidance, and STEM career mentorship.',
+            ]);
+            return;
+
+        case '/clinics':
+            $search = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 120);
+            render('public/clinics', [
+                'title' => 'Clinics and hospitals',
+                'description' => 'Find featured clinics and hospitals, explore their services and get directions and contact details.',
+                'search' => $search,
+                'clinics' => published_clinics($search),
             ]);
             return;
 
@@ -159,6 +170,22 @@ function public_dispatch(string $path): void
                 'description' => 'How Emb Chronicles handles information submitted through the website.',
             ]);
             return;
+    }
+
+    if (preg_match('#^/clinics/([a-z0-9-]+)$#', $path, $matches)) {
+        $clinic = query_one("SELECT * FROM clinics WHERE slug = ? AND status = 'published'", [$matches[1]]);
+        if (!$clinic) {
+            public_not_found();
+            return;
+        }
+        render('public/clinic-detail', [
+            'clinic' => $clinic,
+            'title' => $clinic['name'] . ' in ' . $clinic['city'],
+            'description' => excerpt($clinic['description'], 160),
+            'ogImage' => $clinic['image_path'],
+            'ogImageAlt' => $clinic['image_alt'],
+        ]);
+        return;
     }
 
     if (preg_match('#^/services/([a-z0-9-]+)$#', $path, $matches)) {
@@ -1324,6 +1351,10 @@ function public_sitemap(): void
 {
     header('Content-Type: application/xml; charset=UTF-8');
     $paths = ['', 'about', 'services', 'events', 'blog', 'testimonials', 'fiyff-foundation', 'community', 'contact', 'appointment', 'privacy'];
+    $paths[] = 'clinics';
+    foreach (query_all("SELECT slug FROM clinics WHERE status = 'published'") as $item) {
+        $paths[] = 'clinics/' . $item['slug'];
+    }
     foreach (query_all("SELECT slug FROM services WHERE status = 'published'") as $item) {
         $paths[] = 'services/' . $item['slug'];
     }

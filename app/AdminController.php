@@ -33,6 +33,7 @@ function admin_dispatch(string $path): void
         '/admin/email-log' => 'email_log.view',
         '/admin/email-test' => 'settings.manage',
         '/admin/page-content' => 'content.manage',
+        '/admin/clinics' => 'content.manage',
         '/admin/grant-forms' => 'grants.manage',
         '/admin/grant-applications' => 'grants.manage',
         '/admin/users' => 'users.manage',
@@ -101,6 +102,9 @@ function admin_dispatch(string $path): void
             return;
         case '/admin/page-content':
             admin_page_content();
+            return;
+        case '/admin/clinics':
+            admin_clinics();
             return;
         case '/admin/grant-applications':
             admin_grants();
@@ -668,7 +672,7 @@ function admin_settings(): void
 {
     $allowed = [
         'site_name', 'tagline', 'phone', 'whatsapp', 'email', 'address', 'opening_hours',
-        'instagram', 'tiktok', 'footer_blurb', 'stats_members', 'stats_families',
+        'instagram', 'tiktok', 'footer_blurb', 'stats_members', 'stats_families', 'selar_url',
         'logo_path', 'default_meta_title', 'default_meta_description',
         'social_share_image', 'social_share_image_alt',
         'maintenance_title', 'maintenance_message', 'maintenance_end_at',
@@ -681,6 +685,11 @@ function admin_settings(): void
     $secrets = ['smtp_password', 'paystack_secret_key'];
     if (is_post()) {
         verify_csrf();
+        $store = trim((string) ($_POST['selar_url'] ?? ''));
+        if ($store !== '' && !valid_selar_link($store)) {
+            flash('error', 'Enter an HTTPS link to your Selar store or leave it blank.');
+            redirect('/admin/settings');
+        }
         process_branding_uploads('/admin/settings');
         foreach (['smtp_from_email', 'smtp_reply_to', 'smtp_admin_email'] as $emailKey) {
             $value = trim((string) ($_POST[$emailKey] ?? ''));
@@ -742,7 +751,7 @@ function admin_settings(): void
                     in_array($key, ['logo_path', 'social_share_image'], true) => 'image',
                     in_array($key, ['default_meta_description', 'footer_blurb', 'maintenance_message'], true) => 'textarea',
                     $key === 'maintenance_end_at' => 'datetime',
-                    $key === 'deployment_status_url' => 'url',
+                    in_array($key, ['deployment_status_url', 'selar_url'], true) => 'url',
                     default => 'text',
                 };
                 $stmt->execute([$key, trim((string) $_POST[$key]), $type]);

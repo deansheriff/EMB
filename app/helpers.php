@@ -65,6 +65,48 @@ function asset(string $path): string
     return url($relative) . $version;
 }
 
+function site_icon(string $name): string
+{
+    $path = match ($name) {
+        'arrow' => 'M4 12h16m-7-7 7 7-7 7',
+        'back' => 'M20 12H4m7-7-7 7 7 7',
+        'check' => 'm5 12 5 5L20 6',
+        'pin' => 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+        'phone' => 'm4 3 4-1 2 6-2.5 2c1.5 3 3.5 5 6.5 6.5l2-2.5 6 2-1 4c-.3 1-1.5 2-3 1.7C10 20 4 14 2.3 6 2 4.5 3 3.3 4 3Z',
+        'mail' => 'M4 4.5h16q2 0 2 2v11q0 2-2 2H4q-2 0-2-2v-11q0-2 2-2ZM3 6l9 7 9-7',
+        'clock' => 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2',
+        'calendar' => 'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5',
+        'clinic' => 'M2 21h20M5 21V4q0-2 2-2h10q2 0 2 2v17M9 21v-6h6v6M9 8h6m-3-3v6',
+        'people' => 'M14 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2M17 3a4 4 0 0 1 0 8m1 3a6 6 0 0 1 4 6v1',
+        'heart' => 'M12 21 3.5 12C-2 5 7-1 12 6c5-7 14-1 8.5 6ZM9 12h6m-3-3v6',
+        'chat' => 'M20 15a8 8 0 0 1-8 4H8l-6 3 1.7-6A9.5 8.5 0 1 1 20 15ZM8 9h8m-8 4h5',
+    };
+    return '<svg class="site-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="' . $path . '"/></svg>';
+}
+
+/** Only advertise variants present on disk. Keep the original for smaller uploads. */
+function image_sources(string $path): string
+{
+    $original = MediaUploader::preferOriginal($path);
+    if (!preg_match('#^(/uploads/\d{4}/\d{2}/[a-f0-9]{24})-original\.(jpg|png|webp)$#i', $original, $match)) {
+        return '';
+    }
+    $sources = [];
+    foreach ([480, 960, 1440] as $width) {
+        $file = $match[1] . '-' . $width . '.webp';
+        if (is_file(PUBLIC_PATH . $file)) {
+            $sources[] = media_url($file) . ' ' . $width . 'w';
+        }
+    }
+    if (count($sources) < 3 && is_file(PUBLIC_PATH . $original)) {
+        $dimensions = getimagesize(PUBLIC_PATH . $original);
+        if ($dimensions) {
+            $sources[] = media_url($original) . ' ' . $dimensions[0] . 'w';
+        }
+    }
+    return $sources ? 'srcset="' . e(implode(', ', $sources)) . '" sizes="(max-width: 900px) 95vw, 650px"' : '';
+}
+
 function media_url(?string $path): string
 {
     if (!$path) {
@@ -251,15 +293,15 @@ function apply_env_setting_defaults(array $settings): array
 
 /** Editable brand colours: key => [label, help text, default hex]. Keys match the Tailwind palette. */
 const THEME_COLORS = [
-    'wine' => ['Primary', 'Headings, links, footer background, and button hover.', '#6E3345'],
-    'berry' => ['Accent', 'Main buttons, highlights, and the active menu underline.', '#9A4F62'],
-    'blush' => ['Soft accent', 'Light tinted panels and menu hover background.', '#F5E7E9'],
-    'sage' => ['Secondary', 'Success messages and secondary highlights.', '#567568'],
-    'amber' => ['Highlight', 'Featured labels and warm highlights.', '#C68B4C'],
-    'ivory' => ['Page background', 'Background behind most page sections.', '#FCF8F4'],
-    'ink' => ['Body text', 'Main paragraph and heading text.', '#2E2527'],
-    'muted' => ['Muted text', 'Supporting text, captions, and labels.', '#6F6265'],
-    'line' => ['Borders', 'Card borders and dividers.', '#E8DCDA'],
+    'wine' => ['Primary', 'Headings, links, footer background, and button hover.', '#39291F'],
+    'berry' => ['Accent', 'Main buttons, highlights, and the active menu underline.', '#C4490B'],
+    'blush' => ['Soft accent', 'Light tinted panels and menu hover background.', '#FFF3E8'],
+    'sage' => ['Secondary', 'Success messages and secondary highlights.', '#486654'],
+    'amber' => ['Highlight', 'Featured labels and warm highlights.', '#F67B29'],
+    'ivory' => ['Page background', 'Background behind most page sections.', '#FFFFFF'],
+    'ink' => ['Body text', 'Main paragraph and heading text.', '#27221E'],
+    'muted' => ['Muted text', 'Supporting text, captions, and labels.', '#665F59'],
+    'line' => ['Borders', 'Card borders and dividers.', '#EAE3DC'],
 ];
 
 function normalize_hex_color(string $value): ?string

@@ -8,6 +8,11 @@
                 <div class="mt-6 form-grid">
                     <div class="form-field"><label>Site name</label><input class="form-control" name="site_name" value="<?= e($settings['site_name'] ?? '') ?>"></div>
                     <div class="form-field"><label>Tagline</label><input class="form-control" name="tagline" value="<?= e($settings['tagline'] ?? '') ?>"></div>
+                    <div class="form-field md:col-span-2">
+                        <label for="selar">Selar store or product link</label>
+                        <input class="form-control" type="url" id="selar" name="selar_url" placeholder="https://selar.com/…" maxlength="500" value="<?= e($settings['selar_url'] ?? '') ?>">
+                        <p class="field-help">Adds a Shop link to the website. Selar handles checkout. Leave blank to hide it. Appointments still use Paystack.</p>
+                    </div>
                     <div class="form-field"><label>Upload logo</label><input class="file-control" type="file" name="logo" accept="image/jpeg,image/png,image/webp"><p class="field-help">A new upload replaces the current logo. Use a transparent PNG or WebP for a background-free logo.</p></div>
                     <div class="form-field"><label>Logo path / URL</label><input class="form-control" name="logo_path" value="<?= e($settings['logo_path'] ?? '') ?>" placeholder="/uploads/… or https://…"></div>
                     <?php if (!empty($settings['logo_path'])): ?>

@@ -1,5 +1,5 @@
 <section class="page-hero">
-    <div class="mx-auto grid max-w-content items-end gap-10 px-5 py-16 <?= !empty($service['cover_image']) ? 'lg:grid-cols-[1fr_.9fr]' : '' ?> lg:px-6 lg:py-24">
+    <div class="mx-auto grid max-w-content items-center gap-10 px-5 py-16 <?= !empty($service['cover_image']) ? 'lg:grid-cols-[1fr_.9fr]' : '' ?> lg:px-6 lg:py-24">
         <div>
             <nav class="breadcrumb"><a href="<?= e(url('/services')) ?>">Services</a><span>/</span><span><?= e($service['title']) ?></span></nav>
             <span class="chip mt-7">Fertility consultation</span>
@@ -7,7 +7,7 @@
             <p class="mt-6 max-w-2xl text-lg leading-8 text-muted"><?= e($service['excerpt']) ?></p>
             <a class="button button-primary mt-8" href="<?= e(url('/appointment?service=' . rawurlencode($service['title']))) ?>">Book this session</a>
         </div>
-        <?php if (!empty($service['cover_image'])): ?><img src="<?= e(media_url($service['cover_image'])) ?>" alt="<?= e($service['cover_alt']) ?>" class="aspect-[4/3] w-full rounded-[28px] object-cover shadow-soft"><?php endif; ?>
+        <?php if (!empty($service['cover_image'])): ?><img src="<?= e(media_url($service['cover_image'])) ?>" <?= image_sources($service['cover_image']) ?> alt="<?= e($service['cover_alt']) ?>" class="aspect-[4/3] w-full rounded-[28px] object-cover shadow-soft"><?php endif; ?>
     </div>
 </section>
 
@@ -37,7 +37,7 @@
         <p class="eyebrow">A closer look</p>
         <h2 class="section-heading mt-4">Session gallery</h2>
         <div class="mt-10 grid gap-5 md:grid-cols-3">
-            <?php foreach ($gallery as $item): ?><img src="<?= e(media_url($item['image_path'])) ?>" alt="<?= e($item['alt_text']) ?>" class="aspect-[4/3] w-full rounded-2xl object-cover" loading="lazy"><?php endforeach; ?>
+            <?php foreach ($gallery as $item): ?><img src="<?= e(media_url($item['image_path'])) ?>" <?= image_sources($item['image_path']) ?> alt="<?= e($item['alt_text']) ?>" class="aspect-[4/3] w-full rounded-2xl object-cover" loading="lazy"><?php endforeach; ?>
         </div>
     </div>
 </section>

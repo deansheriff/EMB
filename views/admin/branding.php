@@ -43,7 +43,7 @@
     </section>
     <section class="admin-card">
         <div class="admin-card-header"><h2>Website colours</h2><span class="text-xs text-muted">Applied to every public page</span></div>
-        <p class="mt-3 text-sm text-muted">Pick a colour or type a hex value such as <code>#6E3345</code>. Keep text colours dark and background colours light so pages stay readable.</p>
+        <p class="mt-3 text-sm text-muted">Pick a colour or type a hex value such as <code>#C4490B</code>. Keep text colours dark and background colours light so pages stay readable.</p>
         <div class="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
             <?php foreach (THEME_COLORS as $key => [$label, $help, $default]): ?>
                 <div class="form-field" data-color-field>
@@ -72,7 +72,7 @@
                 <div class="p-5 text-sm text-white" data-preview="footer">Footer background uses the primary colour.</div>
             </div>
         </div>
-        <label class="consent-row mt-5"><input type="checkbox" name="reset_colors" value="1"><span>Reset all colours to the original EMB Chronicles palette when saving</span></label>
+        <label class="consent-row mt-5"><input type="checkbox" name="reset_colors" value="1"><span>Reset all colours to the default white, orange and brown palette when saving</span></label>
     </section>
     <button class="button button-primary">Save branding</button>
 </form>

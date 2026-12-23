@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS clinics (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(190) NOT NULL,
+  slug VARCHAR(190) NOT NULL UNIQUE,
+  description TEXT NOT NULL,
+  services TEXT NOT NULL,
+  city VARCHAR(120) NOT NULL,
+  address VARCHAR(500) NOT NULL,
+  phone VARCHAR(40) NOT NULL,
+  helpline VARCHAR(40) NULL,
+  email VARCHAR(190) NULL,
+  website_url VARCHAR(500) NULL,
+  recommendations TEXT NULL,
+  image_path VARCHAR(500) NULL,
+  image_alt VARCHAR(255) NULL,
+  feature_month DATE NULL,
+  status ENUM('draft','published') NOT NULL DEFAULT 'draft',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_clinic_public (status, feature_month, name)
+) ENGINE=InnoDB;

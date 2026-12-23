@@ -37,12 +37,12 @@ $canonical = url(ltrim(request_path(), '/'));
     <?php endif; ?>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
     <?php if (($themeCss = theme_css_variables()) !== ''): ?><style><?= $themeCss ?></style><?php endif; ?>
     <script defer src="<?= e(asset('js/app.js')) ?>"></script>
 </head>
-<body class="bg-ivory font-sans text-ink antialiased <?= e($bodyClass ?? '') ?>">
+<body class="public-site bg-ivory font-sans text-ink antialiased <?= e($bodyClass ?? '') ?>">
     <a href="#main-content" class="skip-link">Skip to content</a>
     <?php require BASE_PATH . '/views/partials/header.php'; ?>
     <?php require BASE_PATH . '/views/partials/flashes.php'; ?>

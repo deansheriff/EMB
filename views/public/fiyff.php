@@ -2,17 +2,16 @@
 <section class="page-hero overflow-hidden">
     <div class="mx-auto grid max-w-content items-center gap-12 px-5 py-20 <?= !empty($fiyffMission['image_path']) ? 'lg:grid-cols-[1fr_.9fr]' : '' ?> lg:px-6 lg:py-28">
         <div>
-            <p class="eyebrow">Fatima Ibrahim Yakubu Fertility Foundation</p>
-            <h1 class="page-title mt-5">Making the path to parenthood more supported</h1>
-            <p class="mt-6 max-w-xl text-lg leading-8 text-muted">FIYFF brings awareness, advocacy, and practical financial support into one compassionate foundation program.</p>
+            <p class="eyebrow"><?= e($fiyffMission['eyebrow'] ?? 'Fatima Ibrahim Yakubu Fertility Foundation') ?></p>
+            <h1 class="page-title mt-5"><?= e($fiyffMission['heading'] ?? 'Fertility support grants') ?></h1>
+            <p class="mt-6 max-w-xl text-lg leading-8 text-muted">The foundation provides fertility education, advocates for families and offers financial support through grants.</p>
             <div class="mt-8 flex flex-wrap gap-3">
                 <?php if ($grant): ?><a class="button button-primary" href="<?= e(url('/events/' . $grant['slug'])) ?>">View current grant</a><?php endif; ?>
                 <a class="button button-secondary" href="<?= e(url('/contact')) ?>">Partner with FIYFF</a>
             </div>
         </div>
         <?php if (!empty($fiyffMission['image_path'])): ?><div class="relative">
-            <img src="<?= e(media_url($fiyffMission['image_path'])) ?>" alt="<?= e($fiyffMission['image_alt']) ?>" class="aspect-[4/5] w-full rounded-[28px] object-cover shadow-soft">
-            <div class="absolute -bottom-6 left-4 rounded-2xl bg-wine p-6 text-white lg:-left-8"><p class="font-display text-2xl">Awareness · Advocacy · Aid</p></div>
+            <img src="<?= e(media_url($fiyffMission['image_path'])) ?>" <?= image_sources($fiyffMission['image_path']) ?> alt="<?= e($fiyffMission['image_alt']) ?>" class="aspect-[4/5] w-full rounded-[28px] object-cover shadow-soft">
         </div><?php endif; ?>
     </div>
 </section>
@@ -42,7 +41,7 @@
 <section class="section">
     <div class="mx-auto max-w-content px-5 lg:px-6">
         <article class="grid overflow-hidden rounded-[28px] border border-line bg-white shadow-soft <?= !empty($grant['cover_image']) ? 'lg:grid-cols-2' : '' ?>">
-            <?php if (!empty($grant['cover_image'])): ?><img src="<?= e(media_url($grant['cover_image'])) ?>" alt="<?= e($grant['cover_alt']) ?>" class="h-full min-h-[360px] w-full object-cover"><?php endif; ?>
+            <?php if (!empty($grant['cover_image'])): ?><img src="<?= e(media_url($grant['cover_image'])) ?>" <?= image_sources($grant['cover_image']) ?> alt="<?= e($grant['cover_alt']) ?>" class="h-full min-h-[360px] w-full object-cover"><?php endif; ?>
             <div class="p-8 lg:p-12">
                 <div class="flex flex-wrap gap-2"><span class="chip">Grant program</span><span class="chip chip-featured">Featured</span></div>
                 <p class="mt-8 font-display text-5xl text-wine">₦500,000</p>

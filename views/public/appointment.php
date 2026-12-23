@@ -12,7 +12,7 @@ if ($selectedAppointmentType === '' && !empty($_GET['service'])) {
 <section class="page-hero">
     <div class="mx-auto max-w-content px-5 py-20 lg:px-6 lg:py-28">
         <p class="eyebrow">Book a session</p>
-        <h1 class="page-title mt-5">Let’s make your next step clearer.</h1>
+        <h1 class="page-title mt-5">Request an appointment</h1>
         <p class="mt-6 max-w-2xl text-lg leading-8 text-muted">Tell us what kind of support you need and choose an available session time.<?php if ($paymentsEnabled): ?> Paid sessions continue to secure Paystack checkout.<?php endif; ?></p>
     </div>
 </section>

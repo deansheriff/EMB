@@ -38,8 +38,11 @@ $checks['hex_normalizes_short_and_lowercase'] = normalize_hex_color('abc') === '
 $checks['hex_rejects_css_injection'] = normalize_hex_color('#123456;}body{display:none') === null && normalize_hex_color('red') === null;
 $checks['theme_defaults_cover_palette'] = count(theme_colors()) === 9;
 $css = (string) file_get_contents(BASE_PATH . '/public/assets/css/app.css');
-$checks['compiled_css_uses_theme_variables'] = str_contains($css, '--color-wine:110 51 69') || str_contains($css, '--color-wine: 110 51 69');
-$checks['compiled_css_has_no_hardcoded_wine'] = stripos($css, '110,51,69') === false && stripos($css, '110 51 69 /') === false;
+foreach (THEME_COLORS as $key => [, , $hex]) {
+    $rgb = implode(' ', sscanf($hex, '#%02x%02x%02x'));
+    $checks['compiled_css_palette_' . $key] = (bool) preg_match("/--color-$key:\s*{$rgb}[;}]/", $css);
+}
+$checks['compiled_css_has_no_hardcoded_wine'] = !preg_match('/57,41,31|57 41 31\s*\//', $css);
 $header = (string) file_get_contents(BASE_PATH . '/views/partials/header.php');
 $checks['logo_replaces_site_name'] = (bool) preg_match('/if \(\$logo\):.*?<img.*?else:.*?site_name.*?endif;/s', $header);
 

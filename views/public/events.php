@@ -1,7 +1,7 @@
 <section class="page-hero">
     <div class="mx-auto max-w-content px-5 py-20 lg:px-6 lg:py-28">
         <p class="eyebrow">Gather, learn, apply</p>
-        <h1 class="page-title mt-5">Events, conversations, and opportunities</h1>
+        <h1 class="page-title mt-5">Events &amp; opportunities</h1>
         <p class="mt-6 max-w-2xl text-lg leading-8 text-muted">Find live education, supportive community conversations, practical STEM sessions, and FIYFF grant programs.</p>
     </div>
 </section>
@@ -24,7 +24,7 @@
             <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 <?php foreach ($events as $event): ?>
                     <article class="event-card <?= $event['is_featured'] ? 'md:col-span-2 lg:col-span-1' : '' ?>">
-                        <?php if (!empty($event['cover_image'])): ?><a href="<?= e(url('/events/' . $event['slug'])) ?>"><img class="aspect-[4/3] w-full rounded-t-[20px] object-cover" src="<?= e(media_url($event['cover_image'])) ?>" alt="<?= e($event['cover_alt']) ?>" loading="lazy"></a><?php endif; ?>
+                        <?php if (!empty($event['cover_image'])): ?><a href="<?= e(url('/events/' . $event['slug'])) ?>"><img class="aspect-[4/3] w-full rounded-t-[20px] object-cover" src="<?= e(media_url($event['cover_image'])) ?>" <?= image_sources($event['cover_image']) ?> alt="<?= e($event['cover_alt']) ?>" loading="lazy"></a><?php endif; ?>
                         <div class="p-6">
                             <div class="flex flex-wrap gap-2"><span class="chip"><?= e($event['event_type']) ?></span><?php if ($event['is_featured']): ?><span class="chip chip-featured">Featured</span><?php endif; ?></div>
                             <h2 class="mt-5 font-display text-2xl text-wine"><a href="<?= e(url('/events/' . $event['slug'])) ?>"><?= e($event['title']) ?></a></h2>

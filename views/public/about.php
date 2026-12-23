@@ -9,14 +9,14 @@ $aboutGuide = page_section('about', 'guide') ?: [
 ];
 ?>
 <section class="page-hero">
-    <div class="mx-auto grid max-w-content items-end gap-10 px-5 py-20 <?= !empty($aboutIntro['image_path']) ? 'lg:grid-cols-[1fr_.82fr]' : '' ?> lg:px-6 lg:py-28">
+    <div class="mx-auto grid max-w-content items-center gap-10 px-5 py-20 <?= !empty($aboutIntro['image_path']) ? 'lg:grid-cols-[1fr_.82fr]' : '' ?> lg:px-6 lg:py-28">
         <div>
-            <p class="eyebrow">About Emb Chronicles</p>
-            <h1 class="page-title mt-5">Science, empathy, and a clear way forward</h1>
-            <p class="mt-6 max-w-2xl text-lg leading-8 text-muted">Fertility information should create clarity—not more fear. We make complex science easier to understand while protecting space for the human experience behind every question.</p>
+            <p class="eyebrow">About EMB Chronicles</p>
+            <h1 class="page-title mt-5"><?= e(($aboutIntro['heading'] ?? '') ?: 'About EMB Chronicles') ?></h1>
+            <p class="mt-6 max-w-2xl text-lg leading-8 text-muted">We help individuals and couples understand fertility care, prepare for clinic visits and find people who share their experience.</p>
         </div>
         <?php if (!empty($aboutIntro['image_path'])): ?>
-            <img src="<?= e(media_url($aboutIntro['image_path'])) ?>" alt="<?= e($aboutIntro['image_alt']) ?>" class="aspect-[4/3] w-full rounded-[28px] object-cover shadow-soft">
+            <img src="<?= e(media_url($aboutIntro['image_path'])) ?>" <?= image_sources($aboutIntro['image_path']) ?> alt="<?= e($aboutIntro['image_alt']) ?>" class="aspect-[4/3] w-full rounded-[28px] object-cover shadow-soft">
         <?php endif; ?>
     </div>
 </section>
@@ -24,7 +24,7 @@ $aboutGuide = page_section('about', 'guide') ?: [
 <section class="section bg-white">
     <div class="mx-auto grid max-w-content gap-12 px-5 lg:grid-cols-[.75fr_1.25fr] lg:px-6">
         <div>
-            <p class="eyebrow">Who we are</p>
+            <p class="eyebrow"><?= e($aboutIntro['eyebrow'] ?? 'Who we are') ?></p>
             <h2 class="section-heading mt-4">A safe space between the clinic and the outside world</h2>
         </div>
         <div class="prose-warm text-lg"><?= safe_html(page_content('about', 'intro')) ?></div>
@@ -34,7 +34,7 @@ $aboutGuide = page_section('about', 'guide') ?: [
 <section class="section">
     <div class="mx-auto grid max-w-content items-center gap-12 px-5 <?= !empty($aboutGuide['image_path']) ? 'lg:grid-cols-2' : '' ?> lg:px-6">
         <?php if (!empty($aboutGuide['image_path'])): ?>
-            <img src="<?= e(media_url($aboutGuide['image_path'])) ?>" alt="<?= e($aboutGuide['image_alt']) ?>" class="aspect-[4/5] w-full rounded-[28px] object-cover">
+            <img src="<?= e(media_url($aboutGuide['image_path'])) ?>" <?= image_sources($aboutGuide['image_path']) ?> alt="<?= e($aboutGuide['image_alt']) ?>" class="aspect-[4/5] w-full rounded-[28px] object-cover">
         <?php endif; ?>
         <div class="<?= !empty($aboutGuide['image_path']) ? 'lg:pl-10' : 'mx-auto max-w-3xl text-center' ?>">
             <p class="eyebrow"><?= e($aboutGuide['eyebrow'] ?: 'Meet your guide') ?></p>

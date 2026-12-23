@@ -1,7 +1,11 @@
-<footer class="bg-wine text-white">
+<footer class="site-footer bg-wine text-white">
     <div class="mx-auto grid max-w-content gap-12 px-5 py-16 md:grid-cols-2 lg:grid-cols-[1.25fr_.8fr_.9fr_1.2fr] lg:px-6">
         <div>
-            <p class="font-display text-3xl"><?= e(setting('site_name')) ?></p>
+            <?php if ($logo): ?>
+                <img class="max-w-52 rounded-lg bg-white p-2" src="<?= e(media_url($logo)) ?>" alt="<?= e(setting('site_name')) ?>">
+            <?php else: ?>
+                <p class="font-display text-3xl"><?= e(setting('site_name')) ?></p>
+            <?php endif; ?>
             <p class="mt-4 max-w-sm text-sm leading-7 text-white/75"><?= e(setting('footer_blurb')) ?></p>
             <div class="mt-6 flex gap-3">
                 <a class="social-link" href="<?= e(setting('instagram')) ?>" target="_blank" rel="noopener">Instagram</a>
@@ -13,7 +17,10 @@
             <nav class="mt-4 grid gap-3 text-sm text-white/75">
                 <a href="<?= e(url('/about')) ?>">About us</a>
                 <a href="<?= e(url('/services')) ?>">Services</a>
+                <a href="<?= e(url('/clinics')) ?>">Clinics &amp; hospitals</a>
+                <a href="<?= e(url('/fiyff-foundation')) ?>">FIYFF Foundation</a>
                 <a href="<?= e(url('/events')) ?>">Events</a>
+                <?php if (valid_selar_link($storeUrl)): ?><a href="<?= e($storeUrl) ?>" target="_blank" rel="noopener noreferrer">Shop on Selar ↗</a><?php endif; ?>
                 <a href="<?= e(url('/blog')) ?>">Blog</a>
                 <a href="<?= e(url('/testimonials')) ?>">Testimonials</a>
                 <a href="<?= e(url('/community')) ?>">Communities</a>
@@ -31,7 +38,7 @@
         </div>
         <div>
             <p class="footer-title">Community updates</p>
-            <p class="mt-4 text-sm leading-6 text-white/70">Occasional education, events, and community opportunities—never noise.</p>
+            <p class="mt-4 text-sm leading-6 text-white/70">Get news about workshops, grants and community events.</p>
             <form action="<?= e(url('/newsletter')) ?>" method="post" class="mt-5 flex gap-2">
                 <?= csrf_field() ?>
                 <input type="text" name="website" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -44,7 +51,7 @@
     <div class="border-t border-white/10">
         <div class="mx-auto flex max-w-content flex-col gap-2 px-5 py-5 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between lg:px-6">
             <p>© <?= date('Y') ?> <?= e(setting('site_name')) ?>. All rights reserved.</p>
-            <p>Education and guidance—not emergency or diagnostic medical care.</p>
+            <p>Our education services do not replace medical care.</p>
         </div>
     </div>
 </footer>

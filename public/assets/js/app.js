@@ -4,6 +4,13 @@
   const qs = (selector, root = document) => root.querySelector(selector);
   const qsa = (selector, root = document) => [...root.querySelectorAll(selector)];
 
+  // External photos may not have dimensions until the browser loads them.
+  qsa(".public-site main img").forEach((photo) => {
+    const fitPhoto = () => photo.classList.toggle("portrait", photo.naturalHeight > photo.naturalWidth);
+    if (photo.complete) fitPhoto();
+    photo.addEventListener("load", fitPhoto);
+  });
+
   const menuButton = qs("[data-menu-button]");
   const siteNav = qs("#site-nav");
   if (menuButton && siteNav) {
@@ -81,10 +88,7 @@
   if (hero) {
     const slides = qsa("[data-hero-slide]", hero);
     let index = 0;
-    let paused = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let timer;
     const status = qs("[data-hero-status]", hero);
-    const pauseButton = qs("[data-hero-pause]", hero);
     const show = (next) => {
       index = (next + slides.length) % slides.length;
       slides.forEach((slide, i) => {
@@ -94,21 +98,8 @@
       });
       if (status) status.textContent = `${index + 1} / ${slides.length}`;
     };
-    const resetTimer = () => {
-      window.clearInterval(timer);
-      if (!paused && slides.length > 1) timer = window.setInterval(() => show(index + 1), 7000);
-    };
-    qs("[data-hero-prev]", hero)?.addEventListener("click", () => { show(index - 1); resetTimer(); });
-    qs("[data-hero-next]", hero)?.addEventListener("click", () => { show(index + 1); resetTimer(); });
-    pauseButton?.addEventListener("click", () => {
-      paused = !paused;
-      pauseButton.textContent = paused ? "Play" : "Pause";
-      pauseButton.setAttribute("aria-label", paused ? "Play carousel" : "Pause carousel");
-      resetTimer();
-    });
-    hero.addEventListener("mouseenter", () => window.clearInterval(timer));
-    hero.addEventListener("mouseleave", resetTimer);
-    resetTimer();
+    qs("[data-hero-prev]", hero)?.addEventListener("click", () => show(index - 1));
+    qs("[data-hero-next]", hero)?.addEventListener("click", () => show(index + 1));
   }
 
   const testimonials = qs("[data-testimonials]");
@@ -126,43 +117,6 @@
     qs("[data-testimonial-prev]", testimonials)?.addEventListener("click", () => show(current - 1));
     qs("[data-testimonial-next]", testimonials)?.addEventListener("click", () => show(current + 1));
   }
-
-  qsa("[data-count]").forEach((element) => {
-    const target = Number(element.dataset.count || 0);
-    const run = () => {
-      const started = performance.now();
-      const duration = 1200;
-      const tick = (now) => {
-        const progress = Math.min((now - started) / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        element.textContent = `${Math.round(target * eased).toLocaleString()}${target >= 1000 ? "+" : ""}`;
-        if (progress < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    };
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver((entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          run();
-          observer.disconnect();
-        }
-      }, { threshold: 0.4 });
-      observer.observe(element);
-    } else run();
-  });
-
-  const revealItems = qsa("[data-reveal]");
-  if (revealItems.length && "IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { rootMargin: "0px 0px -8% 0px" });
-    revealItems.forEach((item) => observer.observe(item));
-  } else revealItems.forEach((item) => item.classList.add("is-visible"));
 
   qsa(".accordion-trigger").forEach((button) => {
     button.addEventListener("click", () => {

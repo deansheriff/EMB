@@ -1,8 +1,8 @@
 <section class="page-hero">
     <div class="mx-auto max-w-content px-5 py-20 lg:px-6 lg:py-28">
-        <p class="eyebrow">Contact Emb Chronicles</p>
-        <h1 class="page-title mt-5">You don’t have to figure it out alone.</h1>
-        <p class="mt-6 max-w-2xl text-lg leading-8 text-muted">Send a message for general questions, consultation guidance, community information, or FIYFF enquiries.</p>
+        <p class="eyebrow">Contact EMB Chronicles</p>
+        <h1 class="page-title mt-5">Talk to our team</h1>
+        <p class="mt-6 max-w-2xl text-lg leading-8 text-muted">Ask about a consultation, a community group or a FIYFF grant. You can also reach us by phone, WhatsApp or email.</p>
     </div>
 </section>
 
