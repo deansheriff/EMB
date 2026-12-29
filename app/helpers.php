@@ -57,6 +57,16 @@ function url(string $path = ''): string
     return $base . '/' . ltrim($path, '/');
 }
 
+/** Resolve managed calls to action without prefixing external links or fragments. */
+function editorial_link(?string $path): string
+{
+    $path = trim((string) $path);
+    if (str_starts_with($path, '#') || preg_match('#^https?://#i', $path)) {
+        return $path;
+    }
+    return url($path);
+}
+
 function asset(string $path): string
 {
     $relative = 'assets/' . ltrim($path, '/');
@@ -71,6 +81,8 @@ function site_icon(string $name): string
         'arrow' => 'M4 12h16m-7-7 7 7-7 7',
         'back' => 'M20 12H4m7-7-7 7 7 7',
         'check' => 'm5 12 5 5L20 6',
+        'menu' => 'M4 7h16M4 12h16M4 17h16',
+        'close' => 'm6 6 12 12M18 6 6 18',
         'pin' => 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
         'phone' => 'm4 3 4-1 2 6-2.5 2c1.5 3 3.5 5 6.5 6.5l2-2.5 6 2-1 4c-.3 1-1.5 2-3 1.7C10 20 4 14 2.3 6 2 4.5 3 3.3 4 3Z',
         'mail' => 'M4 4.5h16q2 0 2 2v11q0 2-2 2H4q-2 0-2-2v-11q0-2 2-2ZM3 6l9 7 9-7',
@@ -85,8 +97,21 @@ function site_icon(string $name): string
 }
 
 /** Only advertise variants present on disk. Keep the original for smaller uploads. */
-function image_sources(string $path): string
+function image_sources(string $path, string $sizes = '(max-width: 900px) 95vw, 650px'): string
 {
+    if (preg_match('#^(/assets/images/[\w-]+)\.(?:jpg|webp)$#', $path, $match)) {
+        $sources = [];
+        foreach ([480, 960, 1400] as $width) {
+            $file = $match[1] . '-' . $width . '.webp';
+            if (is_file(PUBLIC_PATH . $file)) {
+                $sources[] = media_url($file) . ' ' . $width . 'w';
+            }
+        }
+        if ($sources && count($sources) < 3 && ($dimensions = getimagesize(PUBLIC_PATH . $path))) {
+            $sources[] = media_url($path) . ' ' . $dimensions[0] . 'w';
+        }
+        return $sources ? 'srcset="' . e(implode(', ', $sources)) . '" sizes="' . e($sizes) . '"' : '';
+    }
     $original = MediaUploader::preferOriginal($path);
     if (!preg_match('#^(/uploads/\d{4}/\d{2}/[a-f0-9]{24})-original\.(jpg|png|webp)$#i', $original, $match)) {
         return '';
@@ -104,7 +129,7 @@ function image_sources(string $path): string
             $sources[] = media_url($original) . ' ' . $dimensions[0] . 'w';
         }
     }
-    return $sources ? 'srcset="' . e(implode(', ', $sources)) . '" sizes="(max-width: 900px) 95vw, 650px"' : '';
+    return $sources ? 'srcset="' . e(implode(', ', $sources)) . '" sizes="' . e($sizes) . '"' : '';
 }
 
 function media_url(?string $path): string
@@ -196,7 +221,67 @@ function store_old(array $data): void
 
 function clear_old(): void
 {
-    unset($_SESSION['_old']);
+    unset($_SESSION['_old'], $_SESSION['_errors']);
+}
+
+/** Returns to a form with a message for each field, keyed by field name. */
+function reject_form(array $errors, string $path): never
+{
+    $_SESSION['_errors'] = $errors;
+    flash('error', count($errors) === 1
+        ? (string) reset($errors)
+        : 'Please check the ' . count($errors) . ' highlighted answers.');
+    redirect($path);
+}
+
+/** Attributes that link a control to its error and help text. */
+function field_attrs(string $name, string $id, string $helpId = ''): string
+{
+    $hasError = isset($_SESSION['_errors'][$name]);
+    $describedBy = trim(($hasError ? $id . '-error ' : '') . $helpId);
+    return ($hasError ? ' aria-invalid="true"' : '')
+        . ($describedBy !== '' ? ' aria-describedby="' . e($describedBy) . '"' : '');
+}
+
+function field_error(string $name, string $id): string
+{
+    $message = $_SESSION['_errors'][$name] ?? null;
+    return $message === null ? '' : '<p class="field-error" id="' . e($id) . '-error">' . e($message) . '</p>';
+}
+
+/** Identifies a submission so an accidental second tap can be recognised. */
+function form_fingerprint(): string
+{
+    $data = $_POST;
+    unset($data['_csrf']);
+    $files = array_map(static fn (array $file): array => [$file['name'] ?? '', $file['size'] ?? 0], $_FILES);
+    return hash('sha256', serialize([$data, $files]));
+}
+
+/** Sends a repeat of an already accepted submission to the original result. */
+function replay_accepted_form(string $form): void
+{
+    $accepted = $_SESSION['_accepted'][$form] ?? null;
+    if (!$accepted || !hash_equals($accepted['fingerprint'], form_fingerprint())) {
+        return;
+    }
+    $age = time() - $accepted['at'];
+    if ($age < 600) {
+        redirect($age < 60 ? $accepted['url'] : $accepted['later_url']);
+    }
+}
+
+/** Records an accepted submission, then redirects to its result. */
+function accept_form(string $form, string $person, string $url, ?string $laterUrl = null): never
+{
+    form_throttle_record($form, $person);
+    $_SESSION['_accepted'][$form] = [
+        'fingerprint' => form_fingerprint(),
+        'at' => time(),
+        'url' => $url,
+        'later_url' => $laterUrl ?? $url,
+    ];
+    redirect($url);
 }
 
 function slugify(string $value): string
@@ -293,11 +378,11 @@ function apply_env_setting_defaults(array $settings): array
 
 /** Editable brand colours: key => [label, help text, default hex]. Keys match the Tailwind palette. */
 const THEME_COLORS = [
-    'wine' => ['Primary', 'Headings, links, footer background, and button hover.', '#39291F'],
-    'berry' => ['Accent', 'Main buttons, highlights, and the active menu underline.', '#C4490B'],
-    'blush' => ['Soft accent', 'Light tinted panels and menu hover background.', '#FFF3E8'],
+    'wine' => ['Primary', 'Headings, footer background, and button hover.', '#39291F'],
+    'berry' => ['Accent', 'Text links, icons, and small highlights.', '#C4490B'],
+    'blush' => ['Soft accent', 'Light tinted panels.', '#FFF3E8'],
     'sage' => ['Secondary', 'Success messages and secondary highlights.', '#486654'],
-    'amber' => ['Highlight', 'Featured labels and warm highlights.', '#F67B29'],
+    'amber' => ['Highlight', 'Main buttons, the foundation panel, and the active menu underline.', '#F67B29'],
     'ivory' => ['Page background', 'Background behind most page sections.', '#FFFFFF'],
     'ink' => ['Body text', 'Main paragraph and heading text.', '#27221E'],
     'muted' => ['Muted text', 'Supporting text, captions, and labels.', '#665F59'],
@@ -386,21 +471,28 @@ function rate_limit_clear(string $bucket, string $key): void
 }
 
 /**
- * Throttles a public form both per browser session (short cooldown) and per
- * client IP address (hourly cap) so scripts cannot bypass it by dropping cookies.
+ * Limits accepted submissions only, so correcting a mistake never counts.
+ * The per-person cap stops repeats; the address cap is much higher because
+ * mobile networks put many visitors behind one IP address.
  */
-function public_form_throttled(string $form, int $maxPerHour, int $cooldownSeconds = 20): bool
+function form_throttled(string $form, string $person, int $cooldownSeconds = 20, int $maxPerPerson = 5, int $maxPerAddress = 60): bool
 {
-    if (form_rate_limited($form, $cooldownSeconds)) {
-        return true;
-    }
-    $bucket = 'form:' . $form;
-    $ip = client_ip();
-    if (rate_limit_count($bucket, $ip, 3600) >= $maxPerHour) {
-        return true;
-    }
-    rate_limit_record($bucket, $ip);
-    return false;
+    $last = (int) ($_SESSION['_rate'][$form] ?? 0);
+    return ($last > 0 && time() - $last < $cooldownSeconds)
+        || rate_limit_count('form:' . $form . ':person', $person, 3600) >= $maxPerPerson
+        || rate_limit_count('form:' . $form, client_ip(), 3600) >= $maxPerAddress;
+}
+
+function form_throttle_record(string $form, string $person): void
+{
+    $_SESSION['_rate'][$form] = time();
+    rate_limit_record('form:' . $form . ':person', $person);
+    rate_limit_record('form:' . $form, client_ip());
+}
+
+function is_valid_email(string $email): bool
+{
+    return filter_var($email, FILTER_VALIDATE_EMAIL) !== false;
 }
 
 function safe_back_url(string $fallback = '/'): string
@@ -757,7 +849,7 @@ function money_to_subunit(string $amount): int
 function format_money(int $subunit, string $currency = 'NGN'): string
 {
     $symbol = strtoupper($currency) === 'NGN' ? '₦' : strtoupper($currency) . ' ';
-    return $symbol . number_format($subunit / 100, 2);
+    return $symbol . number_format($subunit / 100, $subunit % 100 === 0 ? 0 : 2);
 }
 
 function new_booking_code(): string

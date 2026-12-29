@@ -30,9 +30,9 @@ $isSelf = (int) ($account['id'] ?: 0) === (int) auth_user()['id'];
         <form method="post" action="<?= e(url('/admin/users')) ?>" class="mt-6 space-y-6" data-unsaved-form>
             <?= csrf_field() ?><input type="hidden" name="id" value="<?= e($account['id']) ?>">
             <div class="form-grid">
-                <div class="form-field"><label>Full name <span>*</span></label><input class="form-control" name="name" value="<?= e($account['name']) ?>" required autocomplete="name"></div>
-                <div class="form-field"><label>Email address <span>*</span></label><input class="form-control" type="email" name="email" value="<?= e($account['email']) ?>" required autocomplete="email"></div>
-                <div class="form-field md:col-span-2"><label><?= $account['id'] ? 'New password' : 'Temporary password' ?><?= $account['id'] ? '' : ' *' ?></label><input class="form-control" type="password" name="password" minlength="12" <?= $account['id'] ? '' : 'required' ?> autocomplete="new-password"><p class="field-help"><?= $account['id'] ? 'Leave blank to keep the current password.' : 'Use at least 12 characters and share it through a secure channel.' ?></p></div>
+                <div class="form-field"><label for="users-name">Full name <span>*</span></label><input id="users-name" class="form-control" name="name" value="<?= e($account['name']) ?>" required autocomplete="name"></div>
+                <div class="form-field"><label for="users-email">Email address <span>*</span></label><input id="users-email" class="form-control" type="email" name="email" value="<?= e($account['email']) ?>" required autocomplete="email"></div>
+                <div class="form-field md:col-span-2"><label for="users-password"><?= $account['id'] ? 'New password' : 'Temporary password' ?><?= $account['id'] ? '' : ' *' ?></label><input id="users-password" class="form-control" type="password" name="password" minlength="12" <?= $account['id'] ? '' : 'required' ?> autocomplete="new-password"><p class="field-help"><?= $account['id'] ? 'Leave blank to keep the current password.' : 'Use at least 12 characters and share it through a secure channel.' ?></p></div>
             </div>
 
             <fieldset>

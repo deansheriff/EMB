@@ -1,74 +1,78 @@
-<section class="page-hero">
-    <div class="mx-auto grid max-w-content items-center gap-10 px-5 py-16 <?= !empty($event['cover_image']) ? 'lg:grid-cols-[1fr_.9fr]' : '' ?> lg:px-6 lg:py-24">
-        <div>
-            <nav class="breadcrumb"><a href="<?= e(url('/events')) ?>">Events</a><span>/</span><span><?= e($event['event_type']) ?></span></nav>
-            <div class="mt-7 flex flex-wrap gap-2"><span class="chip"><?= e($event['event_type']) ?></span><?php if ($event['is_featured']): ?><span class="chip chip-featured">Featured</span><?php endif; ?></div>
-            <h1 class="page-title mt-5"><?= e($event['title']) ?></h1>
-            <p class="mt-6 max-w-2xl text-lg leading-8 text-muted"><?= e($event['excerpt']) ?></p>
-        </div>
-        <?php if (!empty($event['cover_image'])): ?><img src="<?= e(media_url($event['cover_image'])) ?>" <?= image_sources($event['cover_image']) ?> alt="<?= e($event['cover_alt']) ?>" class="aspect-[4/3] w-full rounded-[28px] object-cover shadow-soft"><?php endif; ?>
+<?php
+$isGrant = $event['event_type'] === 'Grant Program';
+$isPast = !$isGrant && $event['event_date'] && $event['event_date'] < date('Y-m-d H:i:s');
+$ctaLink = editorial_link($event['external_link'] ?: ($isGrant ? '/grant-application/' . $event['slug'] : '/contact'));
+$place = $event['location_mode'] === 'online' && stripos((string) $event['location'], 'online') === false
+    ? 'Online, ' . $event['location']
+    : (string) $event['location'];
+?>
+<section class="page-head">
+    <div class="wrap">
+        <a class="back-link" href="<?= e(url('/events')) ?>"><?= site_icon('back') ?> All events</a>
+        <h1 class="page-title wide"><?= e($event['title']) ?></h1>
+        <p class="lead"><strong><?= e($isGrant ? $event['event_type'] : format_date($event['event_date'], $isPast ? 'j F Y' : 'j F Y, g:i A')) ?></strong> · <?= e(rtrim($place, '. ')) ?></p>
+        <p class="lead"><?= e($event['excerpt']) ?></p>
+        <?php if (!$isPast): ?>
+            <div class="intro-links"><a class="button button-primary" href="<?= e($ctaLink) ?>"<?= $event['external_link'] && str_starts_with((string) $event['external_link'], 'http') ? ' target="_blank" rel="noopener"' : '' ?>><?= $isGrant ? 'Apply for this grant' : 'Join or register' ?></a></div>
+        <?php endif; ?>
     </div>
 </section>
+<?php if ($event['cover_image']): ?>
+    <div class="wrap"><div class="frame wide arc-tr"><img src="<?= e(media_url($event['cover_image'])) ?>" <?= image_sources($event['cover_image'], '95vw') ?> alt="<?= e($event['cover_alt']) ?>"></div></div>
+<?php endif; ?>
 
-<section class="section bg-white">
-    <div class="mx-auto grid max-w-content gap-10 px-5 lg:grid-cols-[300px_1fr] lg:px-6">
-        <aside class="lg:sticky lg:top-28 lg:self-start">
-            <div class="rounded-2xl border border-line bg-ivory p-6">
-                <dl class="space-y-5 text-sm">
-                    <div><dt class="font-bold text-wine">Date & time</dt><dd class="mt-1 leading-6 text-muted"><?= e(format_date($event['event_date'], 'F j, Y · g:i A')) ?></dd></div>
-                    <div><dt class="font-bold text-wine">Location</dt><dd class="mt-1 leading-6 text-muted"><?= e(ucfirst($event['location_mode'])) ?> · <?= e($event['location']) ?></dd></div>
-                    <div><dt class="font-bold text-wine">Type</dt><dd class="mt-1 text-muted"><?= e($event['event_type']) ?></dd></div>
-                </dl>
-                <?php
-                $ctaLink = $event['external_link'] ?: ($event['event_type'] === 'Grant Program'
-                    ? url('/grant-application/' . $event['slug'])
-                    : url('/contact'));
-                $ctaLabel = $event['event_type'] === 'Grant Program' ? 'Apply for this grant' : 'Join or register';
-                ?>
-                <a class="button button-primary mt-7 w-full" href="<?= e($ctaLink) ?>" <?= str_starts_with((string) $ctaLink, 'http') ? 'target="_blank" rel="noopener"' : '' ?>><?= e($ctaLabel) ?></a>
+<article class="wrap band">
+    <div class="prose-warm prose-large reading"><?= safe_html($event['description']) ?></div>
+
+    <?php if ($gallery): ?>
+        <section class="mt-14" aria-labelledby="event-gallery-title">
+            <h2 id="event-gallery-title" class="section-heading">Moments from this event</h2>
+            <div class="photo-grid" data-event-gallery>
+                <?php foreach ($gallery as $image): ?>
+                    <a class="frame" href="<?= e(media_url(MediaUploader::preferOriginal($image['image_path']))) ?>" data-gallery-photo>
+                        <img src="<?= e(media_url($image['image_path'])) ?>" <?= image_sources($image['image_path']) ?> alt="<?= e($image['alt_text']) ?>" loading="lazy">
+                    </a>
+                <?php endforeach; ?>
             </div>
-        </aside>
-        <article>
-            <div class="prose-warm prose-large"><?= safe_html($event['description']) ?></div>
-            <?php if ($gallery): ?>
-                <section class="mt-12" aria-labelledby="event-gallery-title">
-                    <p class="eyebrow">Event gallery</p>
-                    <h2 id="event-gallery-title" class="mt-3 font-display text-4xl text-wine">Moments from this event</h2>
-                    <div class="mt-7 grid gap-4 sm:grid-cols-2">
-                        <?php foreach ($gallery as $image): ?>
-                            <figure class="overflow-hidden rounded-2xl border border-line bg-ivory">
-                                <img src="<?= e(media_url($image['image_path'])) ?>" <?= image_sources($image['image_path']) ?> alt="<?= e($image['alt_text']) ?>" class="aspect-[4/3] w-full object-cover" loading="lazy">
-                                <figcaption class="p-4 text-sm leading-6 text-muted"><?= e($image['alt_text']) ?></figcaption>
-                            </figure>
-                        <?php endforeach; ?>
-                    </div>
-                </section>
-            <?php endif; ?>
-            <?php if ($event['event_type'] === 'Grant Program'): ?>
-                <div class="mt-10 rounded-2xl border border-amber/30 bg-[#FFF7EB] p-6">
-                    <h2 class="font-display text-2xl text-wine">A transparent application journey</h2>
-                    <ol class="mt-5 grid gap-4 sm:grid-cols-3">
-                        <li><span class="step-number">1</span><p class="mt-3 font-bold">Check eligibility</p></li>
-                        <li><span class="step-number">2</span><p class="mt-3 font-bold">Submit one complete form</p></li>
-                        <li><span class="step-number">3</span><p class="mt-3 font-bold">Wait for a private review</p></li>
-                    </ol>
-                    <p class="mt-5 text-sm leading-6 text-muted">Eligibility does not guarantee selection. Applications are reviewed with care and privacy.</p>
+            <dialog class="photo-viewer" aria-label="Event photos" data-photo-viewer>
+                <img alt="">
+                <div>
+                    <button type="button" aria-label="Previous photo" data-photo-prev>←</button>
+                    <span aria-live="polite"></span>
+                    <button type="button" aria-label="Next photo" data-photo-next>→</button>
+                    <button type="button" aria-label="Close gallery" data-photo-close>×</button>
                 </div>
-            <?php endif; ?>
-        </article>
-    </div>
-</section>
+            </dialog>
+        </section>
+    <?php endif; ?>
+
+    <?php if ($isGrant): ?>
+        <section class="mt-14">
+            <h2 class="section-heading">A transparent application journey</h2>
+            <ol class="divided">
+                <?php foreach (['Check eligibility', 'Submit one complete form', 'Wait for a private review'] as $index => $step): ?>
+                    <li><h3><span><?= $index + 1 ?></span> <?= e($step) ?></h3></li>
+                <?php endforeach; ?>
+            </ol>
+            <p class="small-print">Eligibility does not guarantee selection. Applications are reviewed with care and privacy.</p>
+        </section>
+    <?php endif; ?>
+
+    <?php if ($isPast): ?>
+        <div class="intro-links"><a class="button button-primary" href="<?= e(url('/community')) ?>">Join the community</a><a class="plain-link" href="<?= e(url('/events')) ?>">All events</a></div>
+    <?php endif; ?>
+</article>
 
 <?php if ($related): ?>
-<section class="section">
-    <div class="mx-auto max-w-content px-5 lg:px-6">
-        <p class="eyebrow">Related opportunities</p>
-        <h2 class="section-heading mt-4">Continue exploring</h2>
-        <div class="mt-10 grid gap-5 md:grid-cols-3">
-            <?php foreach ($related as $item): ?>
-                <a class="rounded-2xl border border-line bg-white p-6" href="<?= e(url('/events/' . $item['slug'])) ?>"><span class="chip"><?= e($item['event_type']) ?></span><p class="mt-5 font-display text-2xl text-wine"><?= e($item['title']) ?></p><p class="mt-3 text-sm text-muted"><?= e(format_date($item['event_date'])) ?></p></a>
-            <?php endforeach; ?>
-        </div>
-    </div>
+<section class="wrap band ruled">
+    <h2 class="section-heading">More events and opportunities</h2>
+    <?php
+    $rows = array_map(static fn (array $item): array => [
+        'href' => url('/events/' . $item['slug']), 'title' => $item['title'], 'text' => $item['excerpt'],
+        'meta' => $item['event_type'] === 'Grant Program' ? $item['event_type'] : format_date($item['event_date'], 'j F Y'),
+        'image' => $item['cover_image'], 'alt' => $item['cover_alt'], 'action' => 'View details',
+    ], $related);
+    require BASE_PATH . '/views/partials/media-rows.php';
+    ?>
 </section>
 <?php endif; ?>

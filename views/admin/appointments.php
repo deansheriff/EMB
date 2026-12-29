@@ -47,9 +47,9 @@
             <form method="post" action="<?= e(url('/admin/appointments')) ?>" class="mt-8 space-y-5" data-unsaved-form>
                 <?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $selected['id'] ?>">
                 <div class="form-grid">
-                    <div class="form-field"><label>Status</label><select class="form-control" name="status"><?php foreach (['pending_payment','new','contacted','scheduled','completed','cancelled'] as $status): ?><option value="<?= e($status) ?>" <?= $selected['status'] === $status ? 'selected' : '' ?>><?= e(ucwords(str_replace('_', ' ', $status))) ?></option><?php endforeach; ?></select></div>
-                    <div class="form-field"><label>Confirmed schedule</label><input class="form-control" type="datetime-local" name="scheduled_at" value="<?= e($selected['scheduled_at'] ? date('Y-m-d\TH:i', strtotime($selected['scheduled_at'])) : '') ?>"></div>
-                    <div class="form-field md:col-span-2"><label>Internal notes</label><textarea class="form-control min-h-28" name="admin_notes"><?= e($selected['admin_notes']) ?></textarea><p class="field-help">Visible only to administrators.</p></div>
+                    <div class="form-field"><label for="appointments-status">Status</label><select id="appointments-status" class="form-control" name="status"><?php foreach (['pending_payment','new','contacted','scheduled','completed','cancelled'] as $status): ?><option value="<?= e($status) ?>" <?= $selected['status'] === $status ? 'selected' : '' ?>><?= e(ucwords(str_replace('_', ' ', $status))) ?></option><?php endforeach; ?></select></div>
+                    <div class="form-field"><label for="appointments-scheduled-at">Confirmed schedule</label><input id="appointments-scheduled-at" class="form-control" type="datetime-local" name="scheduled_at" value="<?= e($selected['scheduled_at'] ? date('Y-m-d\TH:i', strtotime($selected['scheduled_at'])) : '') ?>"></div>
+                    <div class="form-field md:col-span-2"><label for="appointments-admin-notes">Internal notes</label><textarea id="appointments-admin-notes" class="form-control min-h-28" name="admin_notes"><?= e($selected['admin_notes']) ?></textarea><p class="field-help">Visible only to administrators.</p></div>
                 </div>
                 <label class="consent-row"><input type="checkbox" name="send_confirmation" value="1"><span>Email this status and confirmed schedule to the client</span></label>
                 <button class="button button-primary">Save appointment</button>

@@ -1,3 +1,33 @@
-<section class="page-hero"><div class="mx-auto grid max-w-content items-center gap-10 px-5 py-16 <?= $post['cover_image'] ? 'lg:grid-cols-[1fr_.9fr]' : '' ?> lg:px-6 lg:py-24"><div><nav class="breadcrumb"><a href="<?= e(url('/blog')) ?>">Blog</a><span>/</span><span><?= e(format_date($post['published_at'])) ?></span></nav><h1 class="page-title mt-6"><?= e($post['title']) ?></h1><p class="mt-6 max-w-2xl text-lg leading-8 text-muted"><?= e($post['excerpt']) ?></p><p class="mt-5 text-sm font-semibold text-wine">By <?= e($post['author_name'] ?: 'Emb Chronicles') ?> · <?= e(format_date($post['published_at'])) ?></p></div><?php if ($post['cover_image']): ?><img src="<?= e(media_url($post['cover_image'])) ?>" <?= image_sources($post['cover_image']) ?> alt="<?= e($post['cover_alt']) ?>" class="aspect-[4/3] w-full rounded-[28px] object-cover shadow-soft"><?php endif; ?></div></section>
-<section class="section bg-white"><article class="prose-warm prose-large mx-auto max-w-3xl px-5 lg:px-6"><?= safe_html($post['content']) ?></article></section>
-<?php if ($related): ?><section class="section"><div class="mx-auto max-w-content px-5 lg:px-6"><p class="eyebrow">Keep reading</p><h2 class="section-heading mt-4">Related articles</h2><div class="mt-10 grid gap-5 md:grid-cols-3"><?php foreach ($related as $item): ?><a class="rounded-2xl border border-line bg-white p-6 transition hover:-translate-y-1 hover:shadow-soft" href="<?= e(url('/blog/' . $item['slug'])) ?>"><p class="text-xs font-bold uppercase tracking-[.12em] text-berry"><?= e(format_date($item['published_at'])) ?></p><p class="mt-4 font-display text-2xl text-wine"><?= e($item['title']) ?></p><p class="mt-3 text-sm leading-6 text-muted"><?= e($item['excerpt']) ?></p></a><?php endforeach; ?></div></div></section><?php endif; ?>
+<section class="page-head">
+    <div class="wrap">
+        <a class="back-link" href="<?= e(url('/blog')) ?>"><?= site_icon('back') ?> Back to the blog</a>
+        <h1 class="page-title wide"><?= e($post['title']) ?></h1>
+        <p class="lead"><?= e($post['excerpt']) ?></p>
+        <p class="mt-4 text-muted">By <?= e($post['author_name'] ?: 'EMB Chronicles') ?>, <?= e(format_date($post['published_at'], 'j F Y')) ?></p>
+    </div>
+</section>
+<?php if ($post['cover_image']): ?>
+    <div class="wrap"><div class="frame wide arc-tr"><img src="<?= e(media_url($post['cover_image'])) ?>" <?= image_sources($post['cover_image'], '95vw') ?> alt="<?= e($post['cover_alt']) ?>"></div></div>
+<?php endif; ?>
+<article class="wrap band">
+    <div class="reading centred">
+        <div class="prose-warm prose-large"><?= safe_html($post['content']) ?></div>
+        <div class="closing-strip mt-12">
+            <p>Article text is education, not medical advice.</p>
+            <a class="button button-primary" href="<?= e(url('/appointment')) ?>">Book a session</a>
+        </div>
+    </div>
+</article>
+<?php if ($related): ?>
+<section class="wrap band ruled">
+    <h2 class="section-heading">Related articles</h2>
+    <?php
+    $rows = array_map(static fn (array $item): array => [
+        'href' => url('/blog/' . $item['slug']), 'title' => $item['title'], 'text' => $item['excerpt'],
+        'meta' => format_date($item['published_at'], 'j F Y'),
+        'image' => $item['cover_image'], 'alt' => $item['cover_alt'], 'action' => 'Read article',
+    ], $related);
+    require BASE_PATH . '/views/partials/media-rows.php';
+    ?>
+</section>
+<?php endif; ?>

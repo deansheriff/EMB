@@ -134,6 +134,15 @@ if [ "${DB_BOOTSTRAP:-true}" = "true" ]; then
     run_sql_file /var/www/html/database/migrations/20261223_clinics.sql
   fi
 
+  if [ "$(mysql_command --batch --skip-column-names --execute="SELECT COUNT(*) FROM site_settings WHERE \`key\` = 'living_thread_installed'")" = "0" ]; then
+    run_sql_file /var/www/html/database/migrations/20261224_living_thread.sql
+  fi
+
+  if [ "$(mysql_command --batch --skip-column-names --execute="SELECT COUNT(*) FROM site_settings WHERE \`key\` = 'bundled_photos_installed'")" = "0" ]; then
+    echo "Replacing starter stock photos with bundled photos."
+    run_sql_file /var/www/html/database/migrations/20261229_bundled_photos.sql
+  fi
+
 fi
 
 if [ -n "${DB_HOST:-}" ]; then

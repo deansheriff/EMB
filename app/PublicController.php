@@ -18,6 +18,7 @@ function public_dispatch(string $path): void
         header('Retry-After: 3600');
         header('Cache-Control: no-store, max-age=0');
         render('errors/maintenance', [
+            'minimal' => true, // every menu link would lead back to this page
             'title' => (string) setting('maintenance_title', 'Website maintenance'),
             'maintenanceMessage' => (string) setting('maintenance_message', 'The public website is temporarily unavailable while an update is completed.'),
             'maintenanceEndAt' => (string) setting('maintenance_end_at', ''),
@@ -61,7 +62,7 @@ function public_dispatch(string $path): void
     switch ($path) {
         case '/':
             $heroes = query_all('SELECT * FROM hero_slides WHERE is_active = 1 ORDER BY sort_order, id');
-            $events = query_all("SELECT * FROM events WHERE status = 'published' AND is_featured = 1 ORDER BY event_date ASC LIMIT 3");
+            $events = query_all("SELECT * FROM events WHERE status = 'published' AND event_type <> 'Grant Program' ORDER BY is_featured DESC, event_date DESC LIMIT 3");
             $services = query_all("SELECT * FROM services WHERE status = 'published' ORDER BY is_pinned DESC, sort_order, created_at DESC LIMIT 3");
             $testimonials = query_all("SELECT * FROM testimonials WHERE approval_status = 'approved' AND is_visible = 1 ORDER BY sort_order, id");
             $featuredClinics = published_clinics('', true);
@@ -83,6 +84,7 @@ function public_dispatch(string $path): void
             $services = query_all("SELECT * FROM services WHERE status = 'published' ORDER BY sort_order, created_at DESC");
             render('public/services', [
                 'services' => $services,
+                'appointmentTypes' => query_all('SELECT name, description, price, currency FROM appointment_types WHERE is_active = 1 ORDER BY sort_order, name'),
                 'title' => 'Fertility consultation and education services',
                 'description' => 'Explore personal fertility consultations, IVF clarity, clinic guidance, and STEM career mentorship.',
             ]);
@@ -90,11 +92,35 @@ function public_dispatch(string $path): void
 
         case '/clinics':
             $search = mb_substr(trim((string) ($_GET['q'] ?? '')), 0, 120);
+            $city = trim((string) ($_GET['city'] ?? ''));
+            $serviceName = trim((string) ($_GET['service'] ?? ''));
+            $directory = published_clinics();
+            $cities = array_unique(array_column($directory, 'city'));
+            $serviceOptions = [];
+            foreach ($directory as $facility) {
+                foreach (preg_split('/\R/u', $facility['services']) as $line) {
+                    if (trim($line) !== '') {
+                        $serviceOptions[] = trim($line);
+                    }
+                }
+            }
+            $serviceOptions = array_unique($serviceOptions);
+            natcasesort($cities);
+            natcasesort($serviceOptions);
+            $matches = $search !== '' ? published_clinics($search) : $directory;
+            $matches = array_filter($matches, static fn ($row) =>
+                ($city === '' || $city === $row['city'])
+                && ($serviceName === '' || in_array($serviceName, array_map('trim', preg_split('/\R/u', $row['services'])), true))
+            );
             render('public/clinics', [
                 'title' => 'Clinics and hospitals',
                 'description' => 'Find featured clinics and hospitals, explore their services and get directions and contact details.',
                 'search' => $search,
-                'clinics' => published_clinics($search),
+                'clinics' => $matches,
+                'cities' => $cities,
+                'city' => $city,
+                'serviceOptions' => $serviceOptions,
+                'serviceName' => $serviceName,
             ]);
             return;
 
@@ -125,8 +151,11 @@ function public_dispatch(string $path): void
 
         case '/fiyff-foundation':
             $grant = query_one("SELECT * FROM events WHERE status = 'published' AND event_type = 'Grant Program' ORDER BY event_date DESC LIMIT 1");
+            // Past work is any published event whose report names the foundation.
+            $work = query_all("SELECT title, slug, excerpt, event_date FROM events WHERE status = 'published' AND event_type <> 'Grant Program' AND event_date < NOW() AND CONCAT_WS(' ', title, excerpt, description) REGEXP 'FIYFF|Fatima Ibrahim Yakubu' ORDER BY event_date DESC LIMIT 5");
             render('public/fiyff', [
                 'grant' => $grant,
+                'work' => $work,
                 'title' => 'FIYFF Foundation',
                 'description' => 'Awareness, advocacy, and fertility support from the Fatima Ibrahim Yakubu Fertility Foundation.',
             ]);
@@ -134,8 +163,8 @@ function public_dispatch(string $path): void
 
         case '/community':
             render('public/community', [
-                'title' => 'STEM and TTC Communities',
-                'description' => 'Support for the TTC community and career mentorship for life-science graduates entering ART.',
+                'title' => 'Fertility and STEM Communities',
+                'description' => 'Support for people trying to conceive, and career mentorship for life-science graduates entering assisted reproduction.',
             ]);
             return;
 
@@ -198,6 +227,7 @@ function public_dispatch(string $path): void
         $related = query_all("SELECT * FROM services WHERE status = 'published' AND id <> ? ORDER BY is_pinned DESC, sort_order LIMIT 3", [$service['id']]);
         render('public/service-detail', [
             'service' => $service,
+            'session' => query_one("SELECT price, currency FROM appointment_types WHERE is_active=1 AND name=? LIMIT 1", [$service['title']]),
             'gallery' => $gallery,
             'related' => $related,
             'title' => $service['seo_title'] ?: $service['title'],
@@ -327,10 +357,7 @@ function submit_contact(): void
     if (!is_honeypot_clean()) {
         redirect('/contact?sent=1');
     }
-    if (public_form_throttled('contact', 5)) {
-        flash('error', 'Please wait a moment before submitting another message.');
-        redirect('/contact');
-    }
+    replay_accepted_form('contact');
     $data = [
         'name' => trim((string) ($_POST['name'] ?? '')),
         'email' => strtolower(trim((string) ($_POST['email'] ?? ''))),
@@ -339,8 +366,17 @@ function submit_contact(): void
         'message' => trim((string) ($_POST['message'] ?? '')),
     ];
     store_old($_POST);
-    if ($data['name'] === '' || !filter_var($data['email'], FILTER_VALIDATE_EMAIL) || mb_strlen($data['message']) < 15 || empty($_POST['consent'])) {
-        flash('error', 'Please complete the required fields, use a valid email, and confirm consent.');
+    $errors = array_filter([
+        'name' => $data['name'] === '' ? 'Enter your full name.' : null,
+        'email' => is_valid_email($data['email']) ? null : 'Enter an email address like name@example.com.',
+        'message' => mb_strlen($data['message']) < 15 ? 'Write a message of at least 15 characters.' : null,
+        'consent' => empty($_POST['consent']) ? 'Tick this box so we can reply to you.' : null,
+    ]);
+    if ($errors) {
+        reject_form($errors, '/contact');
+    }
+    if (form_throttled('contact', $data['email'])) {
+        flash('error', 'We have just received a message from you. Please wait a moment, then send this one again. Your text is still here.');
         redirect('/contact');
     }
     $stmt = db()->prepare('INSERT INTO contact_submissions (name, email, phone, topic, message, consented_at, source_page) VALUES (?, ?, ?, ?, ?, NOW(), ?)');
@@ -349,7 +385,7 @@ function submit_contact(): void
     send_contact_confirmation($contactId, $data);
     clear_old();
     flash('success', 'Your message has been received. We will respond using the contact details you provided.');
-    redirect('/contact?sent=1');
+    accept_form('contact', $data['email'], '/contact?sent=1');
 }
 
 function submit_public_testimonial(): void
@@ -362,18 +398,23 @@ function submit_public_testimonial(): void
         flash('error', 'Public testimonial submissions are currently paused.');
         redirect('/testimonials');
     }
-    if (public_form_throttled('testimonial', 3)) {
-        flash('error', 'Please wait a moment before submitting another testimonial.');
-        redirect('/testimonials');
-    }
+    replay_accepted_form('testimonial');
     store_old($_POST);
     $name = trim((string) ($_POST['client_name'] ?? ''));
     $email = strtolower(trim((string) ($_POST['email'] ?? '')));
     $quote = trim((string) ($_POST['quote'] ?? ''));
-    if ($name === '' || mb_strlen($name) > 190 || !filter_var($email, FILTER_VALIDATE_EMAIL)
-        || mb_strlen($quote) < 20 || mb_strlen($quote) > 1000 || empty($_POST['consent'])) {
-        flash('error', 'Add your name, a valid email, a testimonial of 20–1000 characters, and confirm consent.');
-        redirect('/testimonials');
+    $errors = array_filter([
+        'client_name' => $name === '' || mb_strlen($name) > 190 ? 'Enter your name, up to 190 characters.' : null,
+        'email' => is_valid_email($email) ? null : 'Enter an email address like name@example.com.',
+        'quote' => mb_strlen($quote) < 20 || mb_strlen($quote) > 1000 ? 'Write between 20 and 1,000 characters.' : null,
+        'consent' => empty($_POST['consent']) ? 'Tick this box so we can review and publish your story.' : null,
+    ]);
+    if ($errors) {
+        reject_form($errors, '/testimonials#share');
+    }
+    if (form_throttled('testimonial', $email, 20, 3)) {
+        flash('error', 'We have just received a story from you. Please wait before sending another. Your text is still here.');
+        redirect('/testimonials#share');
     }
     $autoApprove = (string) setting('testimonial_auto_approve', '0') === '1';
     $approvalStatus = $autoApprove ? 'approved' : 'pending';
@@ -386,7 +427,7 @@ function submit_public_testimonial(): void
     flash('success', $autoApprove
         ? 'Thank you for sharing your story. Your testimonial is now visible.'
         : 'Thank you for sharing your story. An administrator will review it before it appears publicly.');
-    redirect('/testimonials?sent=1');
+    accept_form('testimonial', $email, '/testimonials?sent=1#share');
 }
 
 /** Minutes an unpaid booking holds its slot before it is released to others. */
@@ -469,40 +510,50 @@ function submit_appointment(): void
     if (!is_honeypot_clean()) {
         redirect('/appointment?sent=1');
     }
-    if (public_form_throttled('appointment', 5)) {
-        flash('error', 'Please wait a moment before submitting another request.');
-        redirect('/appointment');
-    }
+    replay_accepted_form('appointment');
     store_old($_POST);
     $email = strtolower(trim((string) ($_POST['email'] ?? '')));
     if ((string) setting('appointment_booking_enabled', '1') !== '1') {
         flash('error', 'Online appointment booking is temporarily paused. Please contact the team for help.');
         redirect('/appointment');
     }
-    $required = ['appointment_type_id', 'preferred_date', 'availability_slot_id', 'name', 'phone', 'preferred_contact'];
-    foreach ($required as $field) {
+    $errors = [];
+    foreach ([
+        'appointment_type_id' => 'Choose a session.',
+        'preferred_date' => 'Choose a date.',
+        'availability_slot_id' => 'Choose a time.',
+        'name' => 'Enter your full name.',
+        'phone' => 'Enter a phone or WhatsApp number.',
+        'preferred_contact' => 'Choose how we should contact you.',
+    ] as $field => $message) {
         if (trim((string) ($_POST[$field] ?? '')) === '') {
-            flash('error', 'Please complete all required fields.');
-            redirect('/appointment');
+            $errors[$field] = $message;
         }
     }
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || empty($_POST['consent'])) {
-        flash('error', 'Please provide a valid email and confirm consent.');
+    if (!is_valid_email($email)) {
+        $errors['email'] = 'Enter an email address like name@example.com.';
+    }
+    if (empty($_POST['consent'])) {
+        $errors['consent'] = 'Tick this box so we can arrange your session.';
+    }
+    if ($errors) {
+        reject_form($errors, '/appointment');
+    }
+    if (form_throttled('appointment', $email)) {
+        flash('error', 'We have just received a booking from you. Please wait a moment before making another. Your details are still here.');
         redirect('/appointment');
     }
     $preferredDate = trim((string) $_POST['preferred_date']);
     $date = DateTimeImmutable::createFromFormat('!Y-m-d', $preferredDate);
     if (!$date || $date->format('Y-m-d') !== $preferredDate) {
-        flash('error', 'Choose a valid appointment date.');
-        redirect('/appointment');
+        reject_form(['preferred_date' => 'Choose a valid appointment date.'], '/appointment');
     }
     $appointmentType = query_one(
         'SELECT id, name, price, currency FROM appointment_types WHERE id = ? AND is_active = 1 LIMIT 1',
         [(int) $_POST['appointment_type_id']]
     );
     if (!$appointmentType) {
-        flash('error', 'Choose an available appointment type.');
-        redirect('/appointment');
+        reject_form(['appointment_type_id' => 'Choose an available session.'], '/appointment');
     }
     $bookingCode = new_booking_code();
     $currency = strtoupper((string) $appointmentType['currency']);
@@ -573,27 +624,32 @@ function submit_appointment(): void
         if ($pdo->inTransaction()) {
             $pdo->rollBack();
         }
-        flash('error', $exception instanceof RuntimeException ? $exception->getMessage() : 'The selected booking could not be reserved. Please try again.');
+        // PDOException extends RuntimeException; never show database messages to visitors.
+        if ($exception instanceof RuntimeException && !$exception instanceof PDOException) {
+            reject_form(['availability_slot_id' => $exception->getMessage()], '/appointment');
+        }
+        flash('error', 'The selected booking could not be reserved. Please try again.');
         redirect('/appointment');
     }
     clear_old();
+    $statusPath = '/appointment/status/' . $bookingCode;
 
     if ($requiresPayment) {
         try {
             $checkoutUrl = begin_appointment_payment($appointmentId);
-            redirect($checkoutUrl);
         } catch (Throwable $exception) {
             db()->prepare("UPDATE appointments SET payment_status = 'failed' WHERE id = ?")->execute([$appointmentId]);
             flash('error', 'Your booking was saved, but secure checkout could not start. You can retry below.');
-            redirect('/appointment/status/' . $bookingCode);
+            accept_form('appointment', $email, $statusPath);
         }
+        accept_form('appointment', $email, $checkoutUrl, $statusPath);
     }
 
     $emailed = send_appointment_confirmation($appointmentId, false);
     flash('success', $emailed
         ? 'Your session request has been received and a confirmation email was sent.'
         : 'Your session request has been received. Keep the booking reference shown below.');
-    redirect('/appointment/status/' . $bookingCode);
+    accept_form('appointment', $email, $statusPath);
 }
 
 function submit_newsletter(): void
@@ -603,11 +659,12 @@ function submit_newsletter(): void
         redirect('/');
     }
     $email = strtolower(trim((string) ($_POST['email'] ?? '')));
-    if (public_form_throttled('newsletter', 5)) {
-        flash('error', 'Please wait a moment before joining the list again.');
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        flash('error', 'Enter a valid email address to join the list.');
+    if (!is_valid_email($email)) {
+        flash('error', 'Enter an email address like name@example.com to join the list.');
+    } elseif (rate_limit_count('form:newsletter', client_ip(), 3600) >= 60) {
+        flash('error', 'Too many people have joined from this connection. Please try again later.');
     } else {
+        rate_limit_record('form:newsletter', client_ip());
         $stmt = db()->prepare('INSERT INTO newsletter_subscribers (email, consented_at) VALUES (?, NOW()) ON DUPLICATE KEY UPDATE consented_at = VALUES(consented_at)');
         $stmt->execute([$email]);
         // rowCount() is 1 for a new subscriber; existing addresses are not emailed again.
@@ -638,22 +695,37 @@ function submit_grant_application(string $slug): void
     if (!is_honeypot_clean()) {
         redirect('/grant-application/' . $slug . '?sent=1');
     }
-    if (public_form_throttled('grant', 5, 60)) {
-        flash('error', 'Please wait before submitting another application.');
-        redirect('/grant-application/' . $slug);
-    }
+    $formPath = '/grant-application/' . $slug;
+    replay_accepted_form('grant');
     store_old($_POST);
     $email = strtolower(trim((string) ($_POST['email'] ?? '')));
-    $fields = ['full_name', 'phone', 'location', 'journey_summary', 'support_need'];
-    foreach ($fields as $field) {
-        if (mb_strlen(trim((string) ($_POST[$field] ?? ''))) < ($field === 'journey_summary' ? 30 : 2)) {
-            flash('error', 'Please complete each required application section.');
-            redirect('/grant-application/' . $slug);
+    $errors = [];
+    foreach ([
+        'full_name' => [2, 'Enter your full name.'],
+        'phone' => [2, 'Enter a phone or WhatsApp number.'],
+        'location' => [2, 'Enter your city or state.'],
+        'journey_summary' => [30, 'Describe your journey in at least 30 characters.'],
+        'support_need' => [2, 'Tell us how this support would help.'],
+    ] as $field => [$minimum, $message]) {
+        if (mb_strlen(trim((string) ($_POST[$field] ?? ''))) < $minimum) {
+            $errors[$field] = $message;
         }
     }
-    if (!filter_var($email, FILTER_VALIDATE_EMAIL) || empty($_POST['eligibility']) || empty($_POST['consent'])) {
-        flash('error', 'Confirm eligibility and consent, and provide a valid email.');
-        redirect('/grant-application/' . $slug);
+    if (!is_valid_email($email)) {
+        $errors['email'] = 'Enter an email address like name@example.com.';
+    }
+    if (empty($_POST['eligibility'])) {
+        $errors['eligibility'] = 'Confirm that you have read the eligibility information.';
+    }
+    if (empty($_POST['consent'])) {
+        $errors['consent'] = 'Tick this box so the grant team can review your application.';
+    }
+    if ($errors) {
+        reject_form($errors, $formPath);
+    }
+    if (form_throttled('grant', $email, 60)) {
+        flash('error', 'We have just received an application from you. Please wait before sending another. Your answers are still here.');
+        redirect($formPath);
     }
     $code = 'FIYFF-' . strtoupper(bin2hex(random_bytes(4)));
     $answers = json_encode([
@@ -674,7 +746,7 @@ function submit_grant_application(string $slug): void
     clear_old();
     $_SESSION['grant_code'] = $code;
     flash('success', 'Your application has been submitted securely. Reference: ' . $code);
-    redirect('/grant-application/' . $slug . '?sent=1');
+    accept_form('grant', $email, $formPath . '?sent=1');
 }
 
 function show_managed_grant_application(string $slug): void
@@ -728,10 +800,8 @@ function submit_managed_grant_application(string $slug): void
     if (!is_honeypot_clean()) {
         redirect('/grants/' . $slug . '/apply?sent=1');
     }
-    if (public_form_throttled('managed_grant_' . $form['id'], 5, 60)) {
-        flash('error', 'Please wait before submitting another application.');
-        redirect('/grants/' . $slug . '/apply');
-    }
+    $formKey = 'managed_grant_' . $form['id'];
+    replay_accepted_form($formKey);
 
     $fields = query_all('SELECT * FROM grant_form_fields WHERE form_id = ? ORDER BY sort_order, id', [$form['id']]);
     if (!$fields) {
@@ -752,7 +822,7 @@ function submit_managed_grant_application(string $slug): void
             $file = $_FILES[$key] ?? null;
             $hasFile = is_array($file) && ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
             if (!$hasFile && (int) $field['is_required'] === 1) {
-                $errors[] = $field['label'] . ' is required.';
+                $errors[$key] = $field['label'] . ' is required.';
                 continue;
             }
             if ($hasFile) {
@@ -761,7 +831,7 @@ function submit_managed_grant_application(string $slug): void
                     $totalUploadBytes += (int) $validated['size'];
                     $fileQueue[] = ['field' => $field, 'file' => $file, 'validated' => $validated];
                 } catch (RuntimeException $exception) {
-                    $errors[] = $field['label'] . ': ' . $exception->getMessage();
+                    $errors[$key] = $field['label'] . ': ' . $exception->getMessage();
                 }
             }
             continue;
@@ -770,49 +840,55 @@ function submit_managed_grant_application(string $slug): void
         $rawValue = $_POST[$key] ?? '';
         $value = is_array($rawValue) ? implode(', ', array_map('trim', $rawValue)) : trim((string) $rawValue);
         if ((int) $field['is_required'] === 1 && $value === '') {
-            $errors[] = $field['label'] . ' is required.';
+            $errors[$key] = $field['label'] . ' is required.';
             continue;
         }
         if ($value !== '' && $type === 'email' && !filter_var($value, FILTER_VALIDATE_EMAIL)) {
-            $errors[] = $field['label'] . ' must be a valid email address.';
+            $errors[$key] = $field['label'] . ' must be a valid email address.';
         }
         if ($value !== '' && isset($validation['minlength']) && mb_strlen($value) < (int) $validation['minlength']) {
-            $errors[] = $field['label'] . ' must be at least ' . (int) $validation['minlength'] . ' characters.';
+            $errors[$key] = $field['label'] . ' must be at least ' . (int) $validation['minlength'] . ' characters.';
         }
         if ($value !== '' && isset($validation['maxlength']) && mb_strlen($value) > (int) $validation['maxlength']) {
-            $errors[] = $field['label'] . ' must be no more than ' . (int) $validation['maxlength'] . ' characters.';
+            $errors[$key] = $field['label'] . ' must be no more than ' . (int) $validation['maxlength'] . ' characters.';
         }
         if ($value !== '' && $type === 'number') {
             if (!is_numeric($value)) {
-                $errors[] = $field['label'] . ' must be a number.';
+                $errors[$key] = $field['label'] . ' must be a number.';
             } elseif (isset($validation['min']) && (float) $value < (float) $validation['min']) {
-                $errors[] = $field['label'] . ' is below the allowed minimum.';
+                $errors[$key] = $field['label'] . ' is below the allowed minimum.';
             } elseif (isset($validation['max']) && (float) $value > (float) $validation['max']) {
-                $errors[] = $field['label'] . ' is above the allowed maximum.';
+                $errors[$key] = $field['label'] . ' is above the allowed maximum.';
             }
         }
         $options = json_decode((string) ($field['options_json'] ?? ''), true) ?: [];
         if ($value !== '' && in_array($type, ['select', 'radio'], true) && $options && !in_array($value, $options, true)) {
-            $errors[] = $field['label'] . ' contains an invalid selection.';
+            $errors[$key] = $field['label'] . ' contains an invalid selection.';
         }
         $answers[$key] = $value;
     }
 
     $maxTotal = (int) env('GRANT_UPLOAD_TOTAL_MB', 18) * 1024 * 1024;
     if ($totalUploadBytes > $maxTotal) {
-        $errors[] = 'Combined documents must be smaller than ' . env('GRANT_UPLOAD_TOTAL_MB', 18) . ' MB.';
+        $errors[(string) $fileQueue[0]['field']['field_key']] = 'Combined documents must be smaller than ' . env('GRANT_UPLOAD_TOTAL_MB', 18) . ' MB.';
     }
-    if (empty($_POST['accuracy']) || empty($_POST['consent'])) {
-        $errors[] = 'Confirm the information declaration and data-processing consent.';
+    if (empty($_POST['accuracy'])) {
+        $errors['accuracy'] = 'Confirm that your information is accurate.';
+    }
+    if (empty($_POST['consent'])) {
+        $errors['consent'] = 'Tick this box so the grant team can review your application.';
     }
     if ($errors) {
-        flash('error', implode(' ', $errors));
-        redirect('/grants/' . $slug . '/apply');
+        reject_form($errors, '/grants/' . $slug . '/apply');
     }
 
     $email = strtolower((string) ($answers['email'] ?? ''));
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
         flash('error', 'The form must include a valid applicant email address.');
+        redirect('/grants/' . $slug . '/apply');
+    }
+    if (form_throttled($formKey, $email, 60)) {
+        flash('error', 'We have just received an application from you. Please wait before sending another. Your answers are still here.');
         redirect('/grants/' . $slug . '/apply');
     }
     $fullName = trim(implode(' ', array_filter([
@@ -884,7 +960,7 @@ function submit_managed_grant_application(string $slug): void
     clear_old();
     $_SESSION['grant_code'] = $code;
     flash('success', 'Your application has been submitted securely. Reference: ' . $code);
-    redirect('/grants/' . $slug . '/apply?sent=1');
+    accept_form($formKey, $email, '/grants/' . $slug . '/apply?sent=1');
 }
 
 function grant_form_sections(array $fields): array
@@ -1011,10 +1087,11 @@ function begin_appointment_payment(int $appointmentId): string
 function retry_appointment_payment(string $bookingCode): void
 {
     verify_csrf();
-    if (public_form_throttled('appointment_payment', 10, 5)) {
+    if (form_throttled('appointment_payment', $bookingCode, 5, 10)) {
         flash('error', 'Please wait a moment before starting checkout again.');
         redirect('/appointment/status/' . $bookingCode);
     }
+    form_throttle_record('appointment_payment', $bookingCode);
     $appointment = query_one('SELECT * FROM appointments WHERE booking_code = ? LIMIT 1', [$bookingCode]);
     if (!$appointment) {
         public_not_found();

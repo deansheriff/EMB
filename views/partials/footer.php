@@ -1,69 +1,66 @@
-<footer class="site-footer bg-wine text-white">
-    <div class="mx-auto grid max-w-content gap-12 px-5 py-16 md:grid-cols-2 lg:grid-cols-[1.25fr_.8fr_.9fr_1.2fr] lg:px-6">
-        <div>
-            <?php if ($logo): ?>
-                <img class="max-w-52 rounded-lg bg-white p-2" src="<?= e(media_url($logo)) ?>" alt="<?= e(setting('site_name')) ?>">
-            <?php else: ?>
-                <p class="font-display text-3xl"><?= e(setting('site_name')) ?></p>
-            <?php endif; ?>
-            <p class="mt-4 max-w-sm text-sm leading-7 text-white/75"><?= e(setting('footer_blurb')) ?></p>
-            <div class="mt-6 flex gap-3">
-                <a class="social-link" href="<?= e(setting('instagram')) ?>" target="_blank" rel="noopener">Instagram</a>
-                <a class="social-link" href="<?= e(setting('tiktok')) ?>" target="_blank" rel="noopener">TikTok</a>
+<?php
+$footerLinks = [
+    ['/about'=>'About', '/services'=>'Services', '/clinics'=>'Clinics', '/fiyff-foundation'=>'Foundation', '/community'=>'Community'],
+    ['/events'=>'Events', '/blog'=>'Blog', '/testimonials'=>'Testimonials', '/contact'=>'Contact', '/privacy'=>'Privacy'],
+];
+$footerName = setting('site_name') === 'Emb Chronicles' ? 'EMB Chronicles' : (string) setting('site_name');
+?>
+<footer class="site-footer">
+    <div class="wrap">
+        <div class="footer-grid">
+            <div>
+                <?php if ($logo): ?>
+                    <img class="footer-logo" src="<?= e(media_url($logo)) ?>" alt="<?= e($footerName) ?>">
+                <?php else: ?>
+                    <p class="brand"><span class="brand-dot" aria-hidden="true"></span><span><?= e($footerName) ?></span></p>
+                <?php endif; ?>
+                <p class="mt-4"><?= e(setting('footer_blurb')) ?></p>
+                <address class="mt-4 not-italic">
+                    <?= e(setting('address')) ?><br>
+                    <a href="tel:<?= e(preg_replace('/[^+0-9]/', '', (string) setting('phone'))) ?>"><?= e(setting('phone')) ?></a><br>
+                    <a href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a><br>
+                    <?= e(setting('opening_hours')) ?>
+                </address>
             </div>
-        </div>
-        <div>
-            <p class="footer-title">Explore</p>
-            <nav class="mt-4 grid gap-3 text-sm text-white/75">
-                <a href="<?= e(url('/about')) ?>">About us</a>
-                <a href="<?= e(url('/services')) ?>">Services</a>
-                <a href="<?= e(url('/clinics')) ?>">Clinics &amp; hospitals</a>
-                <a href="<?= e(url('/fiyff-foundation')) ?>">FIYFF Foundation</a>
-                <a href="<?= e(url('/events')) ?>">Events</a>
-                <?php if (valid_selar_link($storeUrl)): ?><a href="<?= e($storeUrl) ?>" target="_blank" rel="noopener noreferrer">Shop on Selar ↗</a><?php endif; ?>
-                <a href="<?= e(url('/blog')) ?>">Blog</a>
-                <a href="<?= e(url('/testimonials')) ?>">Testimonials</a>
-                <a href="<?= e(url('/community')) ?>">Communities</a>
-                <a href="<?= e(url('/privacy')) ?>">Privacy</a>
+            <nav class="footer-links" aria-label="Footer">
+                <?php foreach ($footerLinks as $column => $links): ?>
+                    <div>
+                        <?php foreach ($links as $href => $label): ?><a href="<?= e(url($href)) ?>"><?= e($label) ?></a><?php endforeach; ?>
+                        <?php if ($column === 0 && valid_selar_link($storeUrl)): ?><a href="<?= e($storeUrl) ?>" target="_blank" rel="noopener noreferrer">Shop</a><?php endif; ?>
+                    </div>
+                <?php endforeach; ?>
             </nav>
-        </div>
-        <div>
-            <p class="footer-title">Contact</p>
-            <address class="mt-4 space-y-3 text-sm not-italic leading-6 text-white/75">
-                <p><?= e(setting('address')) ?></p>
-                <p><a href="tel:<?= e(preg_replace('/\s+/', '', (string) setting('phone'))) ?>"><?= e(setting('phone')) ?></a></p>
-                <p><a href="mailto:<?= e(setting('email')) ?>"><?= e(setting('email')) ?></a></p>
-                <p><?= e(setting('opening_hours')) ?></p>
-            </address>
-        </div>
-        <div>
-            <p class="footer-title">Community updates</p>
-            <p class="mt-4 text-sm leading-6 text-white/70">Get news about workshops, grants and community events.</p>
-            <form action="<?= e(url('/newsletter')) ?>" method="post" class="mt-5 flex gap-2">
+            <form action="<?= e(url('/newsletter')) ?>" method="post" data-checked-form>
                 <?= csrf_field() ?>
                 <input type="text" name="website" class="honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
-                <label class="sr-only" for="newsletter-email">Email address</label>
-                <input id="newsletter-email" name="email" type="email" required placeholder="Email address" class="min-w-0 flex-1 rounded-xl border-white/20 bg-white/10 text-sm text-white placeholder:text-white/50 focus:border-white focus:ring-white">
-                <button class="rounded-xl bg-white px-4 font-bold text-wine" aria-label="Subscribe">→</button>
+                <label for="newsletter-email">Community updates</label>
+                <p>Occasional education, events and community opportunities.</p>
+                <div>
+                    <input id="newsletter-email" data-missing="Enter an email address like name@example.com." name="email" type="email" required placeholder="Email address" autocomplete="email" class="form-control">
+                    <button class="button button-primary" data-busy="Joining…">Subscribe</button>
+                </div>
             </form>
         </div>
-    </div>
-    <div class="border-t border-white/10">
-        <div class="mx-auto flex max-w-content flex-col gap-2 px-5 py-5 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between lg:px-6">
-            <p>© <?= date('Y') ?> <?= e(setting('site_name')) ?>. All rights reserved.</p>
-            <p>Our education services do not replace medical care.</p>
+        <div class="colophon">
+            <p>© <?= date('Y') ?> <?= e($footerName) ?>. Education and guidance, not emergency or diagnostic medical care.</p>
+            <div>
+                <button type="button" data-chat-open aria-controls="support-chat-panel" aria-expanded="false">WhatsApp</button>
+                <?php foreach (['instagram'=>'Instagram', 'tiktok'=>'TikTok'] as $network=>$label): ?>
+                    <?php if (setting($network)): ?><a href="<?= e(setting($network)) ?>" target="_blank" rel="noopener"><?= $label ?></a><?php endif; ?>
+                <?php endforeach; ?>
+            </div>
         </div>
     </div>
 </footer>
 <section class="support-chat" data-support-chat data-whatsapp-url="<?= e(setting('whatsapp')) ?>">
     <div id="support-chat-panel" class="support-chat-panel" role="dialog" aria-labelledby="support-chat-title" aria-hidden="true" hidden inert style="display:none" data-chat-panel>
         <header class="support-chat-header">
-            <span class="support-chat-avatar" aria-hidden="true">EC</span>
+            <span class="support-chat-avatar" aria-hidden="true"><?= site_icon('chat') ?></span>
             <div class="min-w-0">
                 <h2 id="support-chat-title" class="truncate font-display text-xl font-semibold text-white"><?= e(setting('site_name', 'Emb Chronicles')) ?></h2>
                 <p class="mt-1 flex items-center gap-2 text-xs text-white/70">
                     <span class="size-2 shrink-0 rounded-full bg-[#69D391]" aria-hidden="true"></span>
-                    WhatsApp support during opening hours
+                    WhatsApp · <?= e(setting('opening_hours')) ?>
                 </p>
             </div>
             <button type="button" class="support-chat-close" data-chat-close aria-label="Close help panel">
@@ -156,7 +153,7 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M20.5 11.6a8.5 8.5 0 0 1-12.56 7.47L3.5 20.5l1.45-4.27A8.5 8.5 0 1 1 20.5 11.6Z"/>
                     <path stroke-linecap="round" stroke-linejoin="round" d="M8.35 7.9c.18-.42.38-.43.62-.44h.53c.16 0 .33.05.42.3l.72 1.74c.07.2.04.36-.08.53l-.55.7c-.13.16-.1.31-.02.45.5.87 1.2 1.58 2.07 2.08.16.09.3.1.44-.06l.72-.84c.14-.17.32-.2.5-.13l1.83.86c.2.1.28.24.25.46-.1.62-.42 1.2-.9 1.6-.47.39-1.1.57-1.7.43-1.04-.23-2.4-.77-3.85-2.05-1.17-1.04-1.96-2.2-2.3-3.2-.31-.9-.02-1.7.35-2.43Z"/>
                 </svg>
-                Continue on WhatsApp
+                Chat on WhatsApp
             </button>
         </form>
     </div>
@@ -166,6 +163,6 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M20.5 11.6a8.5 8.5 0 0 1-12.56 7.47L3.5 20.5l1.45-4.27A8.5 8.5 0 1 1 20.5 11.6Z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M8.35 7.9c.18-.42.38-.43.62-.44h.53c.16 0 .33.05.42.3l.72 1.74c.07.2.04.36-.08.53l-.55.7c-.13.16-.1.31-.02.45.5.87 1.2 1.58 2.07 2.08.16.09.3.1.44-.06l.72-.84c.14-.17.32-.2.5-.13l1.83.86c.2.1.28.24.25.46-.1.62-.42 1.2-.9 1.6-.47.39-1.1.57-1.7.43-1.04-.23-2.4-.77-3.85-2.05-1.17-1.04-1.96-2.2-2.3-3.2-.31-.9-.02-1.7.35-2.43Z"/>
         </svg>
-        <span class="hidden sm:inline" data-chat-launcher-label>Chat with us</span>
+        <span class="sr-only" data-chat-launcher-label>Chat with us</span>
     </button>
 </section>

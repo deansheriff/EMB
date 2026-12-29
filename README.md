@@ -2,7 +2,7 @@
 
 Custom fertility education, consultation, community, events, FIYFF grant, and administration platform built with PHP 8.2, MySQL/MariaDB, Tailwind CSS, and vanilla JavaScript.
 
-Approved design source: [EMB Chronicles on Google Stitch](https://stitch.withgoogle.com/projects/10184766117659790583)
+Public design source: [EMB Chronicles on Google Stitch](https://stitch.withgoogle.com/projects/1847455999075215864)
 
 ## Local setup
 
@@ -13,6 +13,8 @@ Approved design source: [EMB Chronicles on Google Stitch](https://stitch.withgoo
    C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root -e "source database/schema.sql"
    C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root emb_chronicles -e "source database/seed.sql"
    C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root emb_chronicles -e "source database/migrations/20260731_grant_forms.sql"
+   C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root emb_chronicles -e "source database/migrations/20261224_living_thread.sql"
+   C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root emb_chronicles -e "source database/migrations/20261229_bundled_photos.sql"
    ```
 
    For an existing installation created before appointment payments and email delivery were added, run:
@@ -27,7 +29,11 @@ Approved design source: [EMB Chronicles on Google Stitch](https://stitch.withgoo
    C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root emb_chronicles -e "source database/migrations/20261019_content_features.sql"
    C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root emb_chronicles -e "source database/migrations/20261121_security_hardening.sql"
    C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root emb_chronicles -e "source database/migrations/20261223_clinics.sql"
+   C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root emb_chronicles -e "source database/migrations/20261224_living_thread.sql"
+   C:\xampp\mysql\bin\mysql.exe --default-character-set=utf8mb4 -u root emb_chronicles -e "source database/migrations/20261229_bundled_photos.sql"
    ```
+
+   With `DB_BOOTSTRAP=true`, Docker runs the Living Thread migration once. It refreshes matching starter copy from embchronicles.com, adds missing Services and Community sections, and imports four event reports if their slugs are absent. The reports have no bundled photos; upload them under **Events**. Two unedited sample events move to drafts on upgrade. Custom hero slides, uploads and visibility settings are retained. Use **Hero slides** and **Page content** in the admin panel to change the images and copy.
 
 3. Install PHP and frontend dependencies, then build the stylesheet:
 

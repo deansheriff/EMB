@@ -1,77 +1,87 @@
-<?php $vision = page_section('community', 'vision'); ?>
-<section class="page-hero">
-    <div class="mx-auto max-w-content px-5 py-20 lg:px-6 lg:py-28">
-        <p class="eyebrow">Our communities</p>
-        <h1 class="page-title mt-5 max-w-5xl">Find your community</h1>
-        <p class="mt-6 max-w-2xl text-lg leading-8 text-muted">Meet others who are trying to conceive, or connect with science graduates starting careers in reproductive medicine.</p>
+<?php
+$vision = page_section('community', 'vision');
+$groups = array_values(array_filter([page_section('community', 'ttc'), page_section('community', 'stem')]));
+$whatsapp = trim((string) setting('whatsapp'));
+?>
+<section class="page-head">
+    <div class="wrap">
+        <h1 class="page-title wide">Find clarity. Build confidence. Move forward together.</h1>
+        <p class="lead">Two connected communities: one for people navigating fertility, and one for science graduates building careers in reproductive medicine.</p>
     </div>
 </section>
 
-<section class="section pt-10">
-    <div class="mx-auto grid max-w-content gap-6 px-5 lg:grid-cols-2 lg:px-6">
-        <article class="rounded-[28px] border border-line bg-white p-8 shadow-soft lg:p-10">
-            <span class="pillar-icon"><?= site_icon('heart') ?></span>
-            <p class="mt-8 eyebrow">For the TTC community</p>
-            <h2 class="mt-4 font-display text-4xl text-wine">Support between appointments</h2>
-            <p class="mt-5 leading-8 text-muted">Guided discussions, shared experiences, and plain-language fertility education where science and empathy meet.</p>
-            <a class="button button-primary mt-7" href="<?= e(setting('whatsapp')) ?>" target="_blank" rel="noopener">Join the TTC community</a>
+<?php if ($groups): ?>
+<section class="wrap pair">
+    <?php foreach ($groups as $index => $group): ?>
+        <article>
+            <?php if ($group['image_path']): ?>
+                <div class="frame <?= $index ? 'arc-tr' : 'arc-tl' ?>"><img src="<?= e(media_url($group['image_path'])) ?>" <?= image_sources($group['image_path']) ?> alt="<?= e($group['image_alt']) ?>"></div>
+            <?php endif; ?>
+            <?php if ($group['eyebrow']): ?><p class="kicker"><?= e($group['eyebrow']) ?></p><?php endif; ?>
+            <h2 class="split-title"><?= e($group['heading']) ?></h2>
+            <div class="prose-warm mt-4"><?= safe_html($group['content']) ?></div>
+            <?php $target = editorial_link($group['link_url'] ?: ($whatsapp ?: '/contact')); ?>
+            <a class="button <?= $index ? 'button-outline' : 'button-primary' ?> mt-6" href="<?= e($target) ?>"><?= e($group['link_label'] ?: 'Find out more') ?></a>
         </article>
-        <article class="rounded-[28px] bg-sage p-8 text-white shadow-soft lg:p-10">
-            <span class="pillar-icon bg-white text-sage"><?= site_icon('people') ?></span>
-            <p class="mt-8 text-xs font-bold uppercase tracking-[.16em] text-white/65">For STEM graduates</p>
-            <h2 class="mt-4 font-display text-4xl">From graduates to specialists</h2>
-            <p class="mt-5 leading-8 text-white/75">Career roadmaps, mentorship, and insider guidance into Assisted Reproductive Technology.</p>
-            <a class="button mt-7 bg-white text-sage" href="#stem-path">Explore the STEM path</a>
-        </article>
-    </div>
+    <?php endforeach; ?>
+</section>
+<?php endif; ?>
+
+<section class="wrap band">
+    <dl class="divided">
+        <?php if ((int) setting('stats_members') > 0): ?>
+            <div><dd class="stat"><?= number_format((int) setting('stats_members')) ?>+</dd><dt>Community members</dt></div>
+        <?php endif; ?>
+        <div><dd class="stat">Dozens</dd><dt>Graduates mentored into assisted reproduction</dt></div>
+        <div><dd class="stat">4 years</dd><dt>Clinical expertise</dt></div>
+    </dl>
 </section>
 
 <?php if ($vision): ?>
-<section class="section bg-white">
-    <div class="mx-auto grid max-w-content gap-12 px-5 lg:grid-cols-[1.1fr_.9fr] lg:px-6">
-        <div>
-            <p class="eyebrow"><?= e($vision['eyebrow'] ?: 'The vision') ?></p>
-            <h2 class="section-heading mt-4"><?= e($vision['heading'] ?: 'Careers in reproductive medicine') ?></h2>
-            <div class="prose-warm mt-6 text-lg"><?= safe_html($vision['content']) ?></div>
-            <a class="button button-primary mt-8" href="<?= e(setting('whatsapp')) ?>" target="_blank" rel="noopener">Join our WhatsApp community</a>
-        </div>
-        <div class="rounded-[28px] bg-blush p-8">
-            <h3 class="font-display text-3xl text-wine">Who is this for?</h3>
-            <ul class="mt-6 space-y-4">
-                <?php foreach ([
-                    'B.Sc. graduates in Biology, Microbiology, Biochemistry, or related life sciences',
-                    'Graduates exploring the clinical or laboratory side of reproductive medicine',
-                    'Early-career scientists seeking to specialise in Embryology or Andrology',
-                    'Anyone who wants a mentor who has walked a similar path',
-                ] as $item): ?><li class="flex gap-3 leading-7 text-muted"><span class="check">✓</span><?= e($item) ?></li><?php endforeach; ?>
-            </ul>
-        </div>
+<section class="wrap band ruled with-aside">
+    <div>
+        <?php if ($vision['eyebrow']): ?><p class="kicker"><?= e($vision['eyebrow']) ?></p><?php endif; ?>
+        <h2 class="section-heading"><?= e($vision['heading'] ?: 'Careers in reproductive medicine') ?></h2>
+        <div class="prose-warm quoted"><?= safe_html($vision['content']) ?></div>
     </div>
-</section>
-
-<?php endif; ?>
-<section id="stem-path" class="section">
-    <div class="mx-auto max-w-content px-5 lg:px-6">
-        <p class="eyebrow">Our mentorship paths</p>
-        <h2 class="section-heading mt-4">Build your path in ART</h2>
-        <div class="mt-12 divide-y divide-line border-y border-line">
+    <aside class="outline-panel">
+        <h3 class="split-title">Who is this for?</h3>
+        <ul class="ticks">
             <?php foreach ([
-                ['Career Clarity Consultations', 'A personalised review of your academic background and a practical roadmap toward ART or aligned STEM fields.'],
-                ['The Embryology Blueprint', 'Insider mentorship on daily laboratory life, technical expectations, and the soft skills required in fertility clinics.'],
-                ['Specialised Training Guidance', 'Direction toward reputable postgraduate programs and certifications that strengthen your profile.'],
-                ['Interview & CV Refinement', 'Present laboratory skills, research experience, and scientific interests with greater clarity.'],
-                ['The Pathfinders Network', 'Share resources, discuss opportunities, and learn from people already navigating the journey.'],
-            ] as $index => [$heading, $text]): ?>
-                <article class="grid gap-4 py-7 md:grid-cols-[70px_.7fr_1fr]"><span class="font-display text-3xl text-berry"><?= str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) ?></span><h3 class="font-display text-2xl text-wine"><?= e($heading) ?></h3><p class="leading-7 text-muted"><?= e($text) ?></p></article>
-            <?php endforeach; ?>
+                'Graduates in Biology, Microbiology, Biochemistry or related life sciences',
+                'Graduates exploring the clinical or laboratory side of reproductive medicine',
+                'Early-career scientists moving into Embryology or Andrology',
+                'Anyone who wants a mentor who has walked a similar path',
+            ] as $item): ?><li><?= site_icon('check') ?><?= e($item) ?></li><?php endforeach; ?>
+        </ul>
+    </aside>
+</section>
+<?php endif; ?>
+
+<section id="stem-path" class="wrap band ruled">
+    <h2 class="section-heading">Build your path in Assisted Reproductive Technology (ART)</h2>
+    <div class="service-rows">
+        <?php foreach ([
+            ['Career Clarity Consultations', 'A personal review of your academic background and a practical roadmap toward ART or aligned STEM fields.'],
+            ['The Embryology Blueprint', 'Mentorship on daily laboratory life, technical expectations and the soft skills fertility clinics need.'],
+            ['Specialised Training Guidance', 'Direction toward reputable postgraduate programs and certifications that strengthen your profile.'],
+            ['Interview and CV Refinement', 'Present laboratory skills, research experience and scientific interests with greater clarity.'],
+            ['The Pathfinders Network', 'Share resources, discuss opportunities and learn from people already navigating the journey.'],
+        ] as [$heading, $text]): ?>
+            <div><strong><?= e($heading) ?></strong><span><?= e($text) ?></span></div>
+        <?php endforeach; ?>
+    </div>
+    <a class="plain-link mt-8" href="<?= e(url('/appointment')) ?>">Book a career consultation</a>
+</section>
+
+<?php if ($whatsapp !== ''): ?>
+<section class="wrap band-end">
+    <div class="foundation-panel panel-row">
+        <div>
+            <h2 class="section-heading">Join us on WhatsApp</h2>
+            <p class="mt-4">Introduce yourself and we will point you to the right group.</p>
         </div>
+        <a class="button button-dark" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener">Join our WhatsApp community</a>
     </div>
 </section>
-
-<section class="section bg-sage text-white">
-    <div class="mx-auto grid max-w-content items-center gap-10 px-5 lg:grid-cols-[1fr_.8fr] lg:px-6">
-        <div><p class="text-xs font-bold uppercase tracking-[.16em] text-white/65">Zubaida’s philosophy</p><h2 class="section-heading mt-4 text-white">Be the living blueprint you wished you had</h2></div>
-        <div><p class="leading-8 text-white/75">Passion plus the right information can unlock career paths that once looked invisible. Let us make the roadmap easier to see.</p><a class="button mt-7 bg-white text-sage" href="<?= e(url('/appointment')) ?>">Book a career consultation</a></div>
-    </div>
-</section>
-
+<?php endif; ?>

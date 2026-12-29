@@ -4,11 +4,11 @@
     <section class="admin-card">
         <div class="admin-card-header"><h2>Site logo</h2><span class="text-xs text-muted">Shown in the header and footer</span></div>
         <div class="mt-6 form-grid">
-            <div class="form-field"><label>Upload logo</label><input class="file-control" type="file" name="logo" accept="image/jpeg,image/png,image/webp"><p class="field-help">A new upload replaces the current logo. Use a transparent PNG or WebP for a background-free logo.</p></div>
-            <div class="form-field"><label>Logo path / URL</label><input class="form-control" name="logo_path" value="<?= e($settings['logo_path'] ?? '') ?>" placeholder="/uploads/… or https://…"></div>
+            <div class="form-field"><label for="branding-logo">Upload logo</label><input id="branding-logo" class="file-control" type="file" name="logo" accept="image/jpeg,image/png,image/webp"><p class="field-help">A new upload replaces the current logo. Use a transparent PNG or WebP for a background-free logo.</p></div>
+            <div class="form-field"><label for="branding-logo-path">Logo path / URL</label><input id="branding-logo-path" class="form-control" name="logo_path" value="<?= e($settings['logo_path'] ?? '') ?>" placeholder="/uploads/… or https://…"></div>
             <?php if (!empty($settings['logo_path'])): ?>
                 <div class="form-field md:col-span-2">
-                    <label>Current logo</label>
+                    <p class="field-title">Current logo</p>
                     <div class="rounded-xl border border-line bg-ivory p-4"><img src="<?= e(media_url(MediaUploader::preferOriginal((string) $settings['logo_path']))) ?>" alt="" class="h-16 max-w-full object-contain"></div>
                     <label class="consent-row mt-3"><input type="checkbox" name="remove_logo" value="1"><span>Remove the logo and use the text fallback</span></label>
                 </div>
@@ -19,22 +19,22 @@
         <div class="admin-card-header"><h2>Social sharing image</h2><span class="text-xs text-muted">Default preview for shared links</span></div>
         <div class="mt-6 form-grid">
             <div class="form-field">
-                <label>Upload social sharing image</label>
-                <input class="file-control" type="file" name="social_share_image_file" accept="image/jpeg,image/png,image/webp">
+                <label for="branding-social-share-image-file">Upload social sharing image</label>
+                <input id="branding-social-share-image-file" class="file-control" type="file" name="social_share_image_file" accept="image/jpeg,image/png,image/webp">
                 <p class="field-help">Use a landscape image around 1200 × 630 pixels. A new upload replaces the current image.</p>
             </div>
             <div class="form-field">
-                <label>Or image path / URL</label>
-                <input class="form-control" type="text" name="social_share_image" value="<?= e($settings['social_share_image'] ?? '') ?>" placeholder="/uploads/… or https://…">
+                <label for="branding-social-share-image">Or image path / URL</label>
+                <input id="branding-social-share-image" class="form-control" type="text" name="social_share_image" value="<?= e($settings['social_share_image'] ?? '') ?>" placeholder="/uploads/… or https://…">
             </div>
             <div class="form-field md:col-span-2">
-                <label>Social image alt text</label>
-                <input class="form-control" name="social_share_image_alt" value="<?= e($settings['social_share_image_alt'] ?? '') ?>" maxlength="255" placeholder="Describe the image for accessibility">
+                <label for="branding-social-share-image-alt">Social image alt text</label>
+                <input id="branding-social-share-image-alt" class="form-control" name="social_share_image_alt" value="<?= e($settings['social_share_image_alt'] ?? '') ?>" maxlength="255" placeholder="Describe the image for accessibility">
                 <p class="field-help">Required whenever a social sharing image is set.</p>
             </div>
             <?php if (!empty($settings['social_share_image'])): ?>
                 <div class="form-field md:col-span-2">
-                    <label>Current social sharing image</label>
+                    <p class="field-title">Current social sharing image</p>
                     <img src="<?= e(media_url($settings['social_share_image'])) ?>" alt="<?= e($settings['social_share_image_alt'] ?? '') ?>" class="aspect-[1.91/1] w-full max-w-xl rounded-xl object-cover">
                     <label class="consent-row mt-3"><input type="checkbox" name="remove_social_share_image" value="1"><span>Remove the social sharing image</span></label>
                 </div>
@@ -66,10 +66,10 @@
                         <span class="inline-flex min-h-10 items-center rounded-xl px-4 text-sm font-bold text-white" data-preview="berry">Main button</span>
                         <span class="inline-flex min-h-10 items-center rounded-xl px-4 text-sm font-bold" data-preview="blush">Soft panel</span>
                         <span class="inline-flex min-h-10 items-center rounded-full px-3 text-xs font-bold text-white" data-preview="sage">Secondary</span>
-                        <span class="inline-flex min-h-10 items-center rounded-full px-3 text-xs font-bold text-white" data-preview="amber">Highlight</span>
+                        <span class="inline-flex min-h-10 items-center rounded-full px-3 text-xs font-bold text-wine" data-preview="amber">Highlight</span>
                     </div>
                 </div>
-                <div class="p-5 text-sm text-white" data-preview="footer">Footer background uses the primary colour.</div>
+                <div class="p-5 text-sm text-white" data-preview="footer">Footer uses the soft panel and primary text colours.</div>
             </div>
         </div>
         <label class="consent-row mt-5"><input type="checkbox" name="reset_colors" value="1"><span>Reset all colours to the default white, orange and brown palette when saving</span></label>

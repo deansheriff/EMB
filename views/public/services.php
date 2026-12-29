@@ -1,46 +1,69 @@
-<section class="page-hero">
-    <div class="wrap">
-        <p class="eyebrow">Our services</p>
-        <h1 class="page-title mt-5">Fertility education &amp; consultations</h1>
-        <p class="mt-6 max-w-2xl text-lg leading-8 text-muted">Talk through a lab report, prepare questions for your clinic or explore a career in embryology. Choose a service to see what a session covers.</p>
-        <div class="intro-links">
-            <a class="button button-primary" href="<?= e(url('/appointment')) ?>"><?= site_icon('calendar') ?> Book a session</a>
-            <a class="button button-secondary" href="<?= e(url('/clinics')) ?>">Find a clinic <?= site_icon('arrow') ?></a>
-            <?php if (valid_selar_link((string) setting('selar_url'))): ?>
-                <a class="text-link" href="<?= e(setting('selar_url')) ?>" target="_blank" rel="noopener noreferrer">Shop on Selar ↗</a>
-            <?php endif; ?>
+<?php
+$intro = page_section('services', 'intro');
+$stem = page_section('community', 'stem');
+?>
+<section class="page-head">
+    <div class="wrap <?= !empty($intro['image_path']) ? 'hero-split' : '' ?>">
+        <div>
+            <?php if (!empty($intro['eyebrow'])): ?><p class="kicker"><?= e($intro['eyebrow']) ?></p><?php endif; ?>
+            <h1 class="page-title"><?= e($intro['heading'] ?? 'How we support your journey') ?></h1>
+            <div class="lead"><?= safe_html($intro['content'] ?? '') ?></div>
+            <div class="intro-links">
+                <a class="button button-primary" href="<?= e(editorial_link(($intro['link_url'] ?? '') ?: '/appointment')) ?>"><?= e(($intro['link_label'] ?? '') ?: 'Book a session') ?></a>
+                <a class="plain-link" href="<?= e(url('/clinics')) ?>">Find a clinic</a>
+            </div>
         </div>
+        <?php if (!empty($intro['image_path'])): ?>
+            <div class="frame arc-bl"><img src="<?= e(media_url($intro['image_path'])) ?>" <?= image_sources($intro['image_path']) ?> alt="<?= e($intro['image_alt']) ?>"></div>
+        <?php endif; ?>
     </div>
 </section>
 
-<?php if ($services): ?>
-<section class="wrap section">
-    <h2 class="section-heading mb-8">Explore our services</h2>
-    <?php require BASE_PATH . '/views/partials/service-cards.php'; ?>
+<?php if ($appointmentTypes): ?>
+<section class="wrap band ruled">
+    <h2 class="section-heading">Book a personal session</h2>
+    <div class="session-rows">
+        <?php foreach ($appointmentTypes as $type): ?>
+            <div>
+                <h3><?= e($type['name']) ?></h3>
+                <p><?= e($type['description']) ?></p>
+                <strong><?= (int) $type['price'] ? e(format_money((int) $type['price'], $type['currency'])) : 'No fee' ?></strong>
+                <a class="button button-primary" href="<?= e(url('/appointment?service=' . rawurlencode($type['name']))) ?>" aria-label="Book <?= e($type['name']) ?>">Book</a>
+            </div>
+        <?php endforeach; ?>
+    </div>
 </section>
 <?php endif; ?>
 
-<section class="section bg-sage text-white">
-    <div class="mx-auto grid max-w-content gap-12 px-5 lg:grid-cols-[.8fr_1.2fr] lg:px-6">
-        <div>
-            <p class="eyebrow !text-white/70">For science graduates</p>
-            <h2 class="section-heading mt-4 text-white">STEM career mentorship & community</h2>
-            <p class="mt-6 leading-8 text-white/75">Get practical advice on moving from a science degree to work in a fertility laboratory.</p>
-            <a class="button mt-8 bg-white text-sage hover:bg-ivory" href="<?= e(url('/community')) ?>">Join the STEM community</a>
-        </div>
-        <div class="space-y-4">
-            <?php foreach ([
-                'Career Clarity Consultations (1-on-1)',
-                'The Embryology Blueprint (Mentorship)',
-                'Specialised Training Guidance',
-                'Interview & CV Refinement for Scientists',
-                'The “Pathfinders” Networking Group',
-            ] as $index => $program): ?>
-                <div class="flex items-center gap-5 rounded-2xl border border-white/20 bg-white/10 p-5">
-                    <span class="text-sm font-bold text-white/60"><?= str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) ?></span>
-                    <p class="font-display text-xl"><?= e($program) ?></p>
-                </div>
-            <?php endforeach; ?>
-        </div>
+<?php if ($services): ?>
+<section class="wrap band ruled">
+    <h2 class="section-heading">What we can help with</h2>
+    <div class="topic-grid">
+        <?php foreach ($services as $service): ?>
+            <a href="<?= e(url('/services/' . $service['slug'])) ?>">
+                <h3><?= e($service['title']) ?> <?= site_icon('arrow') ?></h3>
+                <p><?= e($service['excerpt']) ?></p>
+            </a>
+        <?php endforeach; ?>
     </div>
+</section>
+<?php endif; ?>
+
+<section class="wrap">
+    <div class="foundation-panel">
+        <div>
+            <h2 class="section-heading">STEM career mentorship and community</h2>
+            <p class="mt-5">Your degree is not a dead end; it is a foundation. We bridge academic theory and clinical practice in Assisted Reproductive Technology.</p>
+            <ul class="plain-list">
+                <?php foreach (['Career Clarity Consultations', 'The Embryology Blueprint', 'Specialised Training Guidance', 'Interview and CV Refinement', 'The Pathfinders Network'] as $program): ?>
+                    <li><?= e($program) ?></li>
+                <?php endforeach; ?>
+            </ul>
+            <div class="intro-links"><a class="button button-dark" href="<?= e(url('/community')) ?>">Join the STEM community</a></div>
+        </div>
+        <?php if (!empty($stem['image_path'])): ?>
+            <div class="frame"><img src="<?= e(media_url($stem['image_path'])) ?>" <?= image_sources($stem['image_path']) ?> alt="<?= e($stem['image_alt']) ?>" loading="lazy"></div>
+        <?php endif; ?>
+    </div>
+    <p class="small-print band-end">Sessions provide education and guidance. They do not replace a licensed clinician.</p>
 </section>

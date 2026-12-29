@@ -38,11 +38,11 @@ $autoApprove = (bool) ($testimonialSettings['auto_approve'] ?? false);
         <?= csrf_field() ?>
         <label class="consent-row">
             <input type="checkbox" name="testimonial_submissions_enabled" value="1" <?= $submissionsEnabled ? 'checked' : '' ?>>
-            <span><strong>Accept public testimonial submissions</strong><small class="block text-muted">When disabled, the public form is hidden and submissions are rejected.</small></span>
+            <span><strong>Accept public testimonial submissions</strong><small class="block text-xs text-muted">When disabled, the public form is hidden and submissions are rejected.</small></span>
         </label>
         <label class="consent-row">
             <input type="checkbox" name="testimonial_auto_approve" value="1" <?= $autoApprove ? 'checked' : '' ?>>
-            <span><strong>Automatically approve public submissions</strong><small class="block text-muted">When off, new submissions stay pending and remain hidden until an admin approves them.</small></span>
+            <span><strong>Automatically approve public submissions</strong><small class="block text-xs text-muted">When off, new submissions stay pending and remain hidden until an admin approves them.</small></span>
         </label>
         <button class="button button-secondary" name="action" value="save_settings">Save moderation settings</button>
     </form>
@@ -68,7 +68,7 @@ $autoApprove = (bool) ($testimonialSettings['auto_approve'] ?? false);
                         <div class="min-w-0 flex-1">
                             <p class="font-semibold text-wine"><?= e($item['client_name']) ?></p>
                             <p class="mt-1 truncate text-xs text-muted"><?= e($item['quote']) ?></p>
-                            <p class="mt-1 text-[11px] uppercase tracking-[.12em] text-muted"><?= ($item['source'] ?? 'admin') === 'public' ? 'Public submission' : 'Admin post' ?></p>
+                            <p class="mt-1 text-xs uppercase tracking-[.12em] text-muted"><?= ($item['source'] ?? 'admin') === 'public' ? 'Public submission' : 'Admin post' ?></p>
                         </div>
                         <span class="status <?= e($statusClass) ?>"><?= e(ucfirst($status)) ?></span>
                     </a>
@@ -104,40 +104,40 @@ $autoApprove = (bool) ($testimonialSettings['auto_approve'] ?? false);
 
             <div class="form-grid">
                 <div class="form-field md:col-span-2">
-                    <label>Client name <span>*</span></label>
-                    <input class="form-control" name="client_name" maxlength="190" value="<?= e($testimonial['client_name']) ?>" required>
+                    <label for="testimonials-client-name">Client name <span>*</span></label>
+                    <input id="testimonials-client-name" class="form-control" name="client_name" maxlength="190" value="<?= e($testimonial['client_name']) ?>" required>
                 </div>
                 <div class="form-field">
-                    <label>Upload photo</label>
-                    <input class="file-control" type="file" name="photo" accept="image/jpeg,image/png,image/webp">
+                    <label for="testimonials-photo">Upload photo</label>
+                    <input id="testimonials-photo" class="file-control" type="file" name="photo" accept="image/jpeg,image/png,image/webp">
                 </div>
                 <div class="form-field">
-                    <label>Or photo path / URL</label>
-                    <input class="form-control" type="text" name="photo_url" value="<?= e($testimonial['photo_path']) ?>" placeholder="/uploads/… or https://…">
+                    <label for="testimonials-photo-url">Or photo path / URL</label>
+                    <input id="testimonials-photo-url" class="form-control" type="text" name="photo_url" value="<?= e($testimonial['photo_path']) ?>" placeholder="/uploads/… or https://…">
                 </div>
                 <div class="form-field md:col-span-2">
-                    <label>Photo alt text</label>
-                    <input class="form-control" name="photo_alt" value="<?= e($testimonial['photo_alt']) ?>">
+                    <label for="testimonials-photo-alt">Photo alt text</label>
+                    <input id="testimonials-photo-alt" class="form-control" name="photo_alt" value="<?= e($testimonial['photo_alt']) ?>">
                     <p class="field-help">Required only when a photo is present.</p>
                 </div>
                 <?php if ($testimonial['photo_path']): ?>
                     <label class="consent-row md:col-span-2"><input type="checkbox" name="remove_photo" value="1"><span>Remove this testimonial photo</span></label>
                 <?php endif; ?>
                 <div class="form-field md:col-span-2">
-                    <label>Quote <span>*</span></label>
-                    <textarea class="form-control min-h-40" name="quote" maxlength="1000" required><?= e($testimonial['quote']) ?></textarea>
+                    <label for="testimonials-quote">Quote <span>*</span></label>
+                    <textarea id="testimonials-quote" class="form-control min-h-40" name="quote" maxlength="1000" required><?= e($testimonial['quote']) ?></textarea>
                 </div>
                 <div class="form-field">
-                    <label>Approval status</label>
-                    <select class="form-control" name="approval_status">
+                    <label for="testimonials-approval-status">Approval status</label>
+                    <select id="testimonials-approval-status" class="form-control" name="approval_status">
                         <?php foreach (['pending' => 'Pending review', 'approved' => 'Approved', 'rejected' => 'Rejected'] as $value => $label): ?>
                             <option value="<?= e($value) ?>" <?= ($testimonial['approval_status'] ?? 'approved') === $value ? 'selected' : '' ?>><?= e($label) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="form-field">
-                    <label>Display order</label>
-                    <input class="form-control" type="number" name="sort_order" value="<?= e($testimonial['sort_order']) ?>">
+                    <label for="testimonials-sort-order">Display order</label>
+                    <input id="testimonials-sort-order" class="form-control" type="number" name="sort_order" value="<?= e($testimonial['sort_order']) ?>">
                 </div>
                 <label class="consent-row md:col-span-2">
                     <input type="checkbox" name="is_visible" value="1" <?= ($testimonial['is_visible'] || ($testimonial['approval_status'] ?? '') === 'pending') ? 'checked' : '' ?>>

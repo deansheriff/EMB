@@ -22,8 +22,8 @@
         <div class="admin-card-header"><div><p class="text-xs font-bold uppercase tracking-[.12em] text-muted"><?= $role['id'] ? 'Edit role' : 'Create role' ?></p><h2 class="mt-1"><?= e($role['name'] ?: 'New role') ?></h2></div><?php if ($role['is_system']): ?><span class="status status-draft">System role</span><?php endif; ?></div>
         <form method="post" action="<?= e(url('/admin/roles')) ?>" class="mt-6 space-y-6" data-unsaved-form>
             <?= csrf_field() ?><input type="hidden" name="id" value="<?= e($role['id']) ?>">
-            <div class="form-field"><label>Role name <span>*</span></label><input class="form-control" name="name" value="<?= e($role['name']) ?>" required></div>
-            <div class="form-field"><label>Description</label><textarea class="form-control" name="description"><?= e($role['description']) ?></textarea></div>
+            <div class="form-field"><label for="roles-name">Role name <span>*</span></label><input id="roles-name" class="form-control" name="name" value="<?= e($role['name']) ?>" required></div>
+            <div class="form-field"><label for="roles-description">Description</label><textarea id="roles-description" class="form-control" name="description"><?= e($role['description']) ?></textarea></div>
 
             <?php if ($role['is_super']): ?>
                 <div class="rounded-xl border border-amber/30 bg-[#FFF7EB] p-5"><p class="font-bold text-wine">Unrestricted system role</p><p class="mt-2 text-sm leading-6 text-muted">Super administrators automatically receive every current and future permission. This cannot be reduced from the role editor.</p></div>

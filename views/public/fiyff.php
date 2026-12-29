@@ -1,90 +1,92 @@
-<?php $fiyffMission = page_section('fiyff', 'mission'); ?>
-<section class="page-hero overflow-hidden">
-    <div class="mx-auto grid max-w-content items-center gap-12 px-5 py-20 <?= !empty($fiyffMission['image_path']) ? 'lg:grid-cols-[1fr_.9fr]' : '' ?> lg:px-6 lg:py-28">
-        <div>
-            <p class="eyebrow"><?= e($fiyffMission['eyebrow'] ?? 'Fatima Ibrahim Yakubu Fertility Foundation') ?></p>
-            <h1 class="page-title mt-5"><?= e($fiyffMission['heading'] ?? 'Fertility support grants') ?></h1>
-            <p class="mt-6 max-w-xl text-lg leading-8 text-muted">The foundation provides fertility education, advocates for families and offers financial support through grants.</p>
-            <div class="mt-8 flex flex-wrap gap-3">
-                <?php if ($grant): ?><a class="button button-primary" href="<?= e(url('/events/' . $grant['slug'])) ?>">View current grant</a><?php endif; ?>
-                <a class="button button-secondary" href="<?= e(url('/contact')) ?>">Partner with FIYFF</a>
-            </div>
+<?php $mission = page_section('fiyff', 'mission'); ?>
+<section class="page-head">
+    <div class="wrap">
+        <?php if (!empty($mission['eyebrow'])): ?><p class="kicker"><?= e($mission['eyebrow']) ?></p><?php endif; ?>
+        <h1 class="page-title"><?= e($mission['heading'] ?? 'Making the path to parenthood more supported') ?></h1>
+        <div class="lead"><?= safe_html(page_content('fiyff', 'mission')) ?></div>
+        <div class="intro-links">
+            <?php if ($grant): ?><a class="button button-primary" href="#grant">See the support grant</a><?php endif; ?>
+            <a class="button button-outline" href="<?= e(url('/contact')) ?>">Partner with us</a>
         </div>
-        <?php if (!empty($fiyffMission['image_path'])): ?><div class="relative">
-            <img src="<?= e(media_url($fiyffMission['image_path'])) ?>" <?= image_sources($fiyffMission['image_path']) ?> alt="<?= e($fiyffMission['image_alt']) ?>" class="aspect-[4/5] w-full rounded-[28px] object-cover shadow-soft">
-        </div><?php endif; ?>
     </div>
 </section>
+<?php if (!empty($mission['image_path'])): ?>
+    <div class="wrap"><div class="frame wide arc-tr"><img src="<?= e(media_url($mission['image_path'])) ?>" <?= image_sources($mission['image_path'], '95vw') ?> alt="<?= e($mission['image_alt']) ?>"></div></div>
+<?php endif; ?>
 
-<section class="section bg-white">
-    <div class="mx-auto grid max-w-content gap-12 px-5 lg:grid-cols-[.7fr_1.3fr] lg:px-6">
-        <div><p class="eyebrow">Our mission</p><h2 class="section-heading mt-4">Support that meets people where they are</h2></div>
-        <div class="prose-warm text-lg"><?= safe_html(page_content('fiyff', 'mission')) ?></div>
-    </div>
-</section>
-
-<section class="section bg-blush/55">
-    <div class="mx-auto max-w-content px-5 lg:px-6">
-        <div class="grid gap-5 md:grid-cols-3">
-            <?php foreach ([
-                ['01', 'Awareness', 'Create plain-language fertility education and open conversations that reduce stigma.'],
-                ['02', 'Advocacy', 'Help individuals and couples approach care with stronger questions and more confidence.'],
-                ['03', 'Financial grants', 'Offer structured, transparent support opportunities for eligible applicants.'],
-            ] as [$number, $heading, $text]): ?>
-                <article class="rounded-2xl border border-line bg-white p-7"><span class="text-sm font-bold text-berry"><?= e($number) ?></span><h2 class="mt-8 font-display text-3xl text-wine"><?= e($heading) ?></h2><p class="mt-4 leading-7 text-muted"><?= e($text) ?></p></article>
-            <?php endforeach; ?>
-        </div>
+<section class="wrap band">
+    <h2 class="section-heading">What we do</h2>
+    <div class="divided">
+        <?php foreach ([
+            ['Awareness', 'Plain-language fertility education and open conversations that reduce stigma.'],
+            ['Advocacy', 'Helping individuals and couples approach care with stronger questions and more confidence.'],
+            ['Financial grants', 'Structured, transparent support for eligible applicants.'],
+        ] as [$heading, $text]): ?>
+            <div><h3><?= e($heading) ?></h3><p><?= e($text) ?></p></div>
+        <?php endforeach; ?>
     </div>
 </section>
 
 <?php if ($grant): ?>
-<section class="section">
-    <div class="mx-auto max-w-content px-5 lg:px-6">
-        <article class="grid overflow-hidden rounded-[28px] border border-line bg-white shadow-soft <?= !empty($grant['cover_image']) ? 'lg:grid-cols-2' : '' ?>">
-            <?php if (!empty($grant['cover_image'])): ?><img src="<?= e(media_url($grant['cover_image'])) ?>" <?= image_sources($grant['cover_image']) ?> alt="<?= e($grant['cover_alt']) ?>" class="h-full min-h-[360px] w-full object-cover"><?php endif; ?>
-            <div class="p-8 lg:p-12">
-                <div class="flex flex-wrap gap-2"><span class="chip">Grant program</span><span class="chip chip-featured">Featured</span></div>
-                <p class="mt-8 font-display text-5xl text-wine">₦500,000</p>
-                <h2 class="mt-3 font-display text-3xl text-wine"><?= e($grant['title']) ?></h2>
-                <p class="mt-5 leading-7 text-muted"><?= e($grant['excerpt']) ?></p>
-                <a class="button button-primary mt-7" href="<?= e(url('/events/' . $grant['slug'])) ?>">View eligibility</a>
-            </div>
-        </article>
+<section class="wrap" id="grant">
+    <div class="foundation-panel arc-end">
+        <div>
+            <h2 class="section-heading"><?= e($grant['title']) ?></h2>
+            <p class="panel-statement"><?= e($grant['excerpt']) ?></p>
+            <div class="intro-links"><a class="button button-dark" href="<?= e(url('/events/' . $grant['slug'])) ?>">Read the eligibility</a></div>
+        </div>
+        <?php if ($grant['cover_image']): ?>
+            <div class="frame"><img src="<?= e(media_url($grant['cover_image'])) ?>" <?= image_sources($grant['cover_image']) ?> alt="<?= e($grant['cover_alt']) ?>" loading="lazy"></div>
+        <?php endif; ?>
     </div>
 </section>
 <?php endif; ?>
 
-<section class="section bg-white">
-    <div class="mx-auto max-w-content px-5 lg:px-6">
-        <p class="eyebrow">How applications work</p>
-        <h2 class="section-heading mt-4">A clear process from interest to decision</h2>
-        <ol class="mt-12 grid gap-5 md:grid-cols-4">
-            <?php foreach ([
-                ['Read', 'Review the event, eligibility, timeline, and privacy information.'],
-                ['Prepare', 'Gather the information requested before starting the form.'],
-                ['Submit', 'Send one complete application and keep your reference code.'],
-                ['Review', 'The FIYFF team assesses applications privately and communicates decisions.'],
-            ] as $index => [$heading, $text]): ?>
-                <li class="rounded-2xl border border-line p-6"><span class="step-number"><?= $index + 1 ?></span><h3 class="mt-6 font-display text-2xl text-wine"><?= e($heading) ?></h3><p class="mt-3 text-sm leading-6 text-muted"><?= e($text) ?></p></li>
-            <?php endforeach; ?>
-        </ol>
+<section class="wrap band">
+    <h2 class="section-heading">How applications work</h2>
+    <ol class="divided">
+        <?php foreach ([
+            ['Read', 'Review eligibility, timeline and privacy information.'],
+            ['Prepare', 'Gather the information requested before starting the form.'],
+            ['Submit', 'Send one complete application and keep your reference code.'],
+            ['Review', 'The team assesses applications privately and communicates decisions.'],
+        ] as $index => [$heading, $text]): ?>
+            <li><h3><span><?= $index + 1 ?></span> <?= e($heading) ?></h3><p><?= e($text) ?></p></li>
+        <?php endforeach; ?>
+    </ol>
+</section>
+
+<?php if ($work): ?>
+<section class="wrap band ruled">
+    <h2 class="section-heading">Our work so far</h2>
+    <div class="service-rows dated">
+        <?php foreach ($work as $item): ?>
+            <a href="<?= e(url('/events/' . $item['slug'])) ?>"><time datetime="<?= e(format_date($item['event_date'], 'Y-m-d')) ?>"><?= e(format_date($item['event_date'], 'F Y')) ?></time><strong><?= e($item['title']) ?></strong><span><?= e($item['excerpt']) ?></span><?= site_icon('arrow') ?></a>
+        <?php endforeach; ?>
+    </div>
+</section>
+<?php endif; ?>
+
+<section class="wrap band ruled">
+    <h2 class="section-heading">Before you apply</h2>
+    <div class="questions" data-accordion>
+        <?php foreach ([
+            ['Does eligibility guarantee selection?', 'No. Eligibility allows an application to be reviewed; it does not guarantee an award.'],
+            ['How is submitted information handled?', 'Application data is restricted to authorised administrators and used for review, communication and program administration.'],
+            ['Can I apply more than once?', 'Submit one complete application for each grant cycle unless the published grant information says otherwise.'],
+        ] as $index => [$question, $answer]): ?>
+            <div>
+                <button class="accordion-trigger" aria-expanded="<?= $index ? 'false' : 'true' ?>"><?= e($question) ?><span aria-hidden="true"><?= $index ? '+' : '−' ?></span></button>
+                <div class="accordion-panel"<?= $index ? ' hidden' : '' ?>><p><?= e($answer) ?></p></div>
+            </div>
+        <?php endforeach; ?>
     </div>
 </section>
 
-<section class="section">
-    <div class="mx-auto grid max-w-content gap-12 px-5 lg:grid-cols-2 lg:px-6">
-        <div>
-            <p class="eyebrow">Common questions</p>
-            <h2 class="section-heading mt-4">Before you apply</h2>
-        </div>
-        <div class="divide-y divide-line border-y border-line" data-accordion>
-            <?php foreach ([
-                ['Does eligibility guarantee selection?', 'No. Eligibility allows an application to be reviewed; it does not guarantee selection or an award.'],
-                ['How is submitted information handled?', 'Application data is restricted to authorised administrators and used for review, communication, and program administration.'],
-                ['Can I apply more than once?', 'Submit one complete application for each grant cycle unless the published grant information says otherwise.'],
-            ] as [$question, $answer]): ?>
-                <div class="py-5"><button class="accordion-trigger" aria-expanded="false"><?= e($question) ?><span>+</span></button><div class="accordion-panel" hidden><p class="pt-4 leading-7 text-muted"><?= e($answer) ?></p></div></div>
-            <?php endforeach; ?>
-        </div>
+<section class="wrap closing-strip">
+    <div>
+        <h2 class="section-heading">Support the foundation’s work</h2>
+        <p>Clinics, companies and individuals can partner with FIYFF.</p>
     </div>
+    <a class="button button-primary" href="<?= e(url('/contact')) ?>">Contact us</a>
 </section>

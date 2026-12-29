@@ -184,7 +184,7 @@ function admin_dashboard(): void
     if (can('grants.manage')) {
         $metrics[] = ['New grant applications', (int) query_value("SELECT COUNT(*) FROM grant_applications WHERE status = 'submitted'"), '/admin/grant-applications', 'berry'];
     }
-    $upcoming = can('events.manage') ? query_all('SELECT * FROM events ORDER BY event_date ASC LIMIT 6') : [];
+    $upcoming = can('events.manage') ? query_all('SELECT * FROM events WHERE event_date >= CURRENT_DATE OR is_featured = 1 ORDER BY event_date >= CURRENT_DATE DESC, ABS(DATEDIFF(event_date, CURRENT_DATE)) LIMIT 6') : [];
     $contacts = can('contacts.manage') ? query_all('SELECT * FROM contact_submissions WHERE is_archived = 0 ORDER BY created_at DESC LIMIT 6') : [];
     $activity = can_any(['users.manage', 'roles.manage'])
         ? query_all('SELECT a.*, admins.name AS admin_name FROM audit_log a LEFT JOIN admins ON admins.id = a.admin_id ORDER BY a.created_at DESC LIMIT 8')

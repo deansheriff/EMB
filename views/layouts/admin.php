@@ -66,7 +66,7 @@ $nav = [
         </aside>
         <div class="min-w-0">
             <header class="admin-topbar">
-                <button type="button" class="icon-button lg:hidden" data-admin-menu aria-controls="admin-sidebar" aria-expanded="false" aria-label="Open admin navigation">☰</button>
+                <button type="button" class="icon-button lg:hidden" data-admin-menu aria-controls="admin-sidebar" aria-expanded="false" aria-label="Open admin navigation"><?= site_icon('menu') ?><?= site_icon('close') ?></button>
                 <a href="<?= e(url('/')) ?>" target="_blank" rel="noopener" class="text-sm font-semibold text-wine hover:underline">View site ↗</a>
                 <div class="ml-auto flex items-center gap-3">
                     <div class="hidden text-right sm:block">

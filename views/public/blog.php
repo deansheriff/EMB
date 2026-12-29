@@ -1,2 +1,32 @@
-<section class="page-hero"><div class="mx-auto max-w-content px-5 py-20 lg:px-6 lg:py-28"><p class="eyebrow">Education and stories</p><h1 class="page-title mt-5">The EMB Chronicles blog</h1><p class="mt-6 max-w-2xl text-lg leading-8 text-muted">Clear fertility education, treatment insights, community perspectives, and guidance for the journey ahead.</p></div></section>
-<section class="section"><div class="mx-auto max-w-content px-5 lg:px-6"><?php if ($posts): ?><div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3"><?php foreach ($posts as $post): ?><article class="event-card flex flex-col"><?php if ($post['cover_image']): ?><a href="<?= e(url('/blog/' . $post['slug'])) ?>"><img src="<?= e(media_url($post['cover_image'])) ?>" <?= image_sources($post['cover_image']) ?> alt="<?= e($post['cover_alt']) ?>" class="aspect-[4/3] w-full object-cover" loading="lazy"></a><?php endif; ?><div class="flex flex-1 flex-col p-6"><div class="flex items-center gap-2"><span class="chip"><?= e(format_date($post['published_at'])) ?></span><?php if ($post['is_featured']): ?><span class="chip chip-featured">Featured</span><?php endif; ?></div><h2 class="mt-5 font-display text-3xl text-wine"><a href="<?= e(url('/blog/' . $post['slug'])) ?>"><?= e($post['title']) ?></a></h2><p class="mt-3 text-sm leading-6 text-muted"><?= e($post['excerpt']) ?></p><a class="text-link mt-auto pt-6" href="<?= e(url('/blog/' . $post['slug'])) ?>">Read article →</a></div></article><?php endforeach; ?></div><?php else: ?><div class="empty-state"><h2 class="font-display text-3xl text-wine">Articles are coming soon</h2><p class="mt-3">Please check back for new fertility education and community stories.</p></div><?php endif; ?></div></section>
+<?php $lead = array_shift($posts); ?>
+<section class="page-head">
+    <div class="wrap">
+        <h1 class="page-title">The EMB Chronicles blog</h1>
+        <p class="lead">Clear fertility education, treatment insights and community perspectives for the journey ahead.</p>
+    </div>
+</section>
+<?php if ($lead): ?>
+    <article class="wrap band-end">
+        <?php if ($lead['cover_image']): ?><a class="frame wide arc-tl" href="<?= e(url('/blog/' . $lead['slug'])) ?>" tabindex="-1" aria-hidden="true"><img src="<?= e(media_url($lead['cover_image'])) ?>" <?= image_sources($lead['cover_image'], '95vw') ?> alt=""></a><?php endif; ?>
+        <p class="kicker mt-7"><?= e(format_date($lead['published_at'], 'j F Y')) ?></p>
+        <h2 class="section-heading"><?= e($lead['title']) ?></h2>
+        <p class="lead"><?= e($lead['excerpt']) ?></p>
+        <a class="plain-link mt-6" href="<?= e(url('/blog/' . $lead['slug'])) ?>">Read article</a>
+        <?php
+        if ($posts) {
+            $rows = array_map(static fn (array $post): array => [
+                'href' => url('/blog/' . $post['slug']), 'title' => $post['title'], 'text' => $post['excerpt'],
+                'meta' => format_date($post['published_at'], 'j F Y'),
+                'image' => $post['cover_image'], 'alt' => $post['cover_alt'], 'action' => 'Read article',
+            ], $posts);
+            require BASE_PATH . '/views/partials/media-rows.php';
+        }
+        ?>
+    </article>
+<?php else: ?>
+    <section class="wrap band ruled">
+        <h2 class="section-heading">Articles are coming soon</h2>
+        <p class="lead">Please check back for new fertility education and community stories.</p>
+        <a class="plain-link mt-6" href="<?= e(url('/events')) ?>">View events</a>
+    </section>
+<?php endif; ?>
