@@ -149,8 +149,98 @@ function redirect(string $path): never
     exit;
 }
 
+/** Bundled photos that stand in when an uploaded file is no longer on the server. */
+const STAND_IN_PHOTOS = [
+    'home:welcome' => ['thread-conversation.jpg', 'Two women in conversation by a window'],
+    'about:intro' => ['thread-educator.jpg', 'An educator discussing questions during a consultation'],
+    'services:intro' => ['hero-consultation.webp', 'A couple talking with a fertility educator at a round table'],
+    'fiyff:mission' => ['thread-outreach.jpg', 'A community outreach discussion in an outdoor courtyard'],
+    'community:ttc' => ['thread-circle.jpg', 'Women talking in a sunlit community gathering space'],
+    'community:stem' => ['thread-graduates.jpg', 'Two science graduates working together in a laboratory'],
+    'consultations-and-ivf-overview' => ['thread-educator.jpg', 'A fertility educator going through notes with a client'],
+    'fertility-education-and-ivf-clarity' => ['thread-graduates.jpg', 'Two scientists working at a microscope in a laboratory'],
+    'strategic-clinic-guidance' => ['thread-conversation.jpg', 'Two women talking through options on a sofa'],
+    'clinic-journey-advocacy' => ['thread-reflection.jpg', 'A woman looking out of a window'],
+    'the-safe-space-consultation' => ['thread-circle.jpg', 'Women talking together in a sunlit living room'],
+];
+
+/** Returns a usable photo path, or '' when an uploaded file is no longer on the server. */
+function available_photo(?string $path): string
+{
+    $path = trim((string) $path);
+    $local = '/' . ltrim($path, '/');
+    if (!str_starts_with($local, '/uploads/') || is_file(PUBLIC_PATH . $local)) {
+        return $path;
+    }
+    $original = MediaUploader::preferOriginal($local);
+    return is_file(PUBLIC_PATH . $original) ? $original : '';
+}
+
+/**
+ * Replaces a missing upload in one database row. Without a stand-in the photo is
+ * left out, because an unrelated picture on an event, article, or clinic would mislead.
+ */
+function repair_row_photo(array $row, ?array $standIn = null): array
+{
+    foreach (['cover_image' => 'cover_alt', 'image_path' => 'image_alt'] as $column => $altColumn) {
+        if (empty($row[$column])) {
+            continue;
+        }
+        $photo = available_photo($row[$column]);
+        if ($photo === '') {
+            $row[$altColumn] = $standIn[1] ?? '';
+            $photo = $standIn ? '/assets/images/' . $standIn[0] : '';
+        }
+        $row[$column] = $photo;
+    }
+    return $row;
+}
+
+/** Hero slides always need a photo; avoid repeating one that another slide shows. */
+function repair_hero_photos(array $heroes): array
+{
+    $used = array_filter(array_map(static fn (array $hero): string => available_photo($hero['image_path']), $heroes));
+    foreach ($heroes as $index => $hero) {
+        $standIn = null;
+        foreach (['services:intro', 'about:intro', 'community:stem', 'community:ttc'] as $key) {
+            if (!in_array('/assets/images/' . STAND_IN_PHOTOS[$key][0], $used, true)) {
+                $standIn = STAND_IN_PHOTOS[$key];
+                break;
+            }
+        }
+        $heroes[$index] = repair_row_photo($hero, $standIn ?? STAND_IN_PHOTOS['services:intro']);
+        $used[] = $heroes[$index]['image_path'];
+    }
+    return $heroes;
+}
+
+/** Keeps public pages free of broken images. Saved records are never changed. */
+function repair_page_photos(array $data): array
+{
+    foreach ($data as $key => $value) {
+        if ($key === 'heroes') {
+            $data[$key] = repair_hero_photos($value);
+        } elseif ($key === 'gallery') {
+            $data[$key] = array_values(array_filter($value, static fn (array $item): bool => available_photo($item['image_path']) !== ''));
+        } elseif (is_array($value)) {
+            $isRow = isset($value['cover_image']) || isset($value['image_path']);
+            $data[$key] = $isRow
+                ? repair_row_photo($value, STAND_IN_PHOTOS[$value['slug'] ?? ''] ?? null)
+                : array_map(static fn (mixed $row): mixed => is_array($row) ? repair_row_photo($row, STAND_IN_PHOTOS[$row['slug'] ?? ''] ?? null) : $row, $value);
+        }
+    }
+    if (!empty($data['ogImage']) && available_photo($data['ogImage']) === '') {
+        // Shared links fall back to the default sharing image.
+        unset($data['ogImage'], $data['ogImageAlt']);
+    }
+    return $data;
+}
+
 function render(string $view, array $data = [], string $layout = 'public'): void
 {
+    if ($layout === 'public') {
+        $data = repair_page_photos($data);
+    }
     extract($data, EXTR_SKIP);
     $viewFile = BASE_PATH . '/views/' . $view . '.php';
     if (!is_file($viewFile)) {
@@ -620,7 +710,8 @@ function page_section(string $page, string $section): ?array
     if (!array_key_exists($key, $cache)) {
         $stmt = db()->prepare("SELECT * FROM page_content WHERE page_key = ? AND section_key = ? AND status = 'published' LIMIT 1");
         $stmt->execute([$page, $section]);
-        $cache[$key] = $stmt->fetch() ?: null;
+        $row = $stmt->fetch();
+        $cache[$key] = $row ? repair_row_photo($row, STAND_IN_PHOTOS[$key] ?? null) : null;
     }
     return $cache[$key];
 }

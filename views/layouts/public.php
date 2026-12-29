@@ -2,7 +2,7 @@
 $title = $title ?? setting('default_meta_title', 'Emb Chronicles');
 $description = trim((string) ($description ?? setting('default_meta_description', '')));
 $ogImage = trim((string) ($ogImage ?? ''));
-$ogImage = $ogImage !== '' ? $ogImage : trim((string) setting('social_share_image', ''));
+$ogImage = $ogImage !== '' ? $ogImage : available_photo((string) setting('social_share_image', ''));
 $ogImageAlt = trim((string) ($ogImageAlt ?? ''));
 $ogImageAlt = $ogImageAlt !== '' ? $ogImageAlt : trim((string) setting('social_share_image_alt', ''));
 $siteName = (string) setting('site_name', 'Emb Chronicles');

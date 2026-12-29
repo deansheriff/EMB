@@ -1,6 +1,6 @@
 <?php
 $current = request_path();
-$logo = MediaUploader::preferOriginal((string) setting('logo_path', ''));
+$logo = MediaUploader::preferOriginal(available_photo((string) setting('logo_path', '')));
 $storeUrl = trim((string) setting('selar_url'));
 $navItems = ['/about'=>'About', '/services'=>'Services', '/clinics'=>'Clinics', '/fiyff-foundation'=>'Foundation', '/community'=>'Community', '/events'=>'Events', '/blog'=>'Blog'];
 $activeLink = static fn(string $href): bool => $current === $href || str_starts_with($current, $href . '/');
